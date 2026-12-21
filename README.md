@@ -1,6 +1,6 @@
 # dsh-agent-quota · 多智能体资源与余额监控 Dock
 
-当前版本 **0.15.3**（完全独立、支持按识别供应商/实际模型自动切换角色头像，运行时使用 DSH-Quota-v8 四家头像的可发布版本）。
+当前版本 **0.16.0**（完全独立、支持按识别供应商/实际模型自动切换角色头像，运行时使用 DSH-Quota-v8 四家头像的可发布版本）。
 
 DeepSeek Harness（DSH）网页端左下角悬浮多智能体资源监控 Dock：默认四枚仪表展示 **Codex**、**Antigravity（Gemini / Claude）**、**智谱 BigModel GLM** 官方额度，并在运行时**自动识别已接入的 Kimi / Moonshot、Grok / xAI、通义千问（百炼）与 DeepSeek**，按供应商身份自动选用各自专属的六档角色头像（`ai-quota-24-v3` 24 枚内嵌透明 WebP），同时内置独立的 **DeepSeek 官方余额、今日用量/费用、北京时间峰谷默认模型调度** 以及 **OpenRouter 会话余额/实际模型/提供方/折扣** 展示。底部图标按**实际模型厂商**选该家健康档：DeepSeek 模型恒用健康小鲸鱼（峰谷仅保留价格文字徽章，不再切换两套表情图）；其他模型用各自健康档。支持横排与 2×2 竖排一键切换、拖拽锚定、紧凑胶囊收起、六档额度头像、阈值预警、周额度重置倒计时与峰谷默认模型自动切换。
 
@@ -23,7 +23,7 @@ DeepSeek Harness（DSH）网页端左下角悬浮多智能体资源监控 Dock�
 | --- | --- | --- |
 | **Codex** | 本机 Codex 登录态与官方订阅用量（5 小时 / 周额度 + 个人预留刻度 + 重置卡提醒） | 保留明确标注的旧值，或展示未登录/异常原因，不伪造余额 |
 | **Antigravity** | 本机 `agy` CLI 的 Gemini 与 Claude 双池官方额度 | 缺失或单池停用按真实状态展示，未知不当 0 |
-| **GLM** | 智谱 BigModel 官方 Token 资源包（只读） | 未配置凭据或接口失败时标明原因，不伪造余量 |
+| **GLM / 嘎啦嘛** | **订阅优先**：智谱 GLM Coding Plan 官方配额 `GET https://open.bigmodel.cn/api/monitor/usage/quota/limit`（只读；凭据 `BIGMODEL_CODING_API_KEY`，兼容别名 `ZAI_CODING_CN_API_KEY` / `GLM_CODING_API_KEY`；按 `data.level` 显示 Lite/Pro 等档位，读取 5 小时与周窗口的 Credits/Token 余量及各自重置时间）。**资源包兼容**：仅未配置订阅 Key，或订阅报错/额度全为 0 且 `BIGMODEL_API_KEY` 对应的 Token 资源包确实仍有可用额度时，才自动改查 `GET https://open.bigmodel.cn/api/biz/tokenAccounts/list/my` 并注明已切换；两个产品凭据不通用、接口分别解析，不拿老资源包的 0% 覆盖订阅状态/错误 | 未配置凭据、接口失败或无有效窗口时标明具体原因，不伪造余量 |
 | **Kimi / Moonshot** | ① **Kimi Code**（`KIMI_CODING_API_KEY` / `KIMI_CODE_API_KEY` / `KIMI_API_KEY`）：只读 `GET https://api.kimi.com/coding/v1/usages`（真实百分比窗口，直接驱动六档）；② **Moonshot API**（`MOONSHOT_API_KEY`）：只读 `GET https://api.moonshot.cn/v1/users/me/balance`（金额，不猜百分比） | 未配置时不发请求、不伪装已接入；401/字段缺失如实报错；纯金额未设参考预算时展示真实余额（余额 ≤ 0 判耗尽），配置个人参考预算后按预算水位驱动六档 |
 | **Grok / xAI** | ① **Management API**（`XAI_MANAGEMENT_API_KEY` + `XAI_TEAM_ID`）：只读 `GET https://management-api.x.ai/v1/billing/teams/{team_id}/prepaid/balance`；② **标准 API Key**（`XAI_API_KEY` / `GROK_API_KEY`）：先试 `GET https://api.x.ai/v1/billing/credits`，无账单权限（403/404/405）时降级只读 `GET https://api.x.ai/v1/models` 验证连通性 | 未配置不发请求；标准推理 Key 无账单权限时诚实展示「已接入（仅连通性）」且不编造金额或百分比；有余额时按纯金额/个人参考预算规则展示 |
 | **通义千问（百炼 / DashScope）** | `DASHSCOPE_API_KEY` / `QWEN_API_KEY` / `ALIYUN_DASHSCOPE_API_KEY` 只读 `GET https://dashscope.aliyuncs.com/compatible-mode/v1/models`（支持自定义 HTTPS `baseURL` 或宿主 provider 配置） | **官方推理 API Key 未开放余额或额度查询接口**：仅诚实展示连通性与在线模型概况，灰显 `normal` 头像且不画假百分比弧；401/403 明确报鉴权失败 |
@@ -33,7 +33,7 @@ DeepSeek Harness（DSH）网页端左下角悬浮多智能体资源监控 Dock�
 
 ## 凭据与隐私安全
 
-- 所有 API 密钥（`DEEPSEEK_API_KEY`、`OPENROUTER_API_KEY`、`BIGMODEL_API_KEY`、`KIMI_CODING_API_KEY` / `KIMI_CODE_API_KEY` / `KIMI_API_KEY`、`MOONSHOT_API_KEY`、`XAI_MANAGEMENT_API_KEY` + `XAI_TEAM_ID`、`XAI_API_KEY` / `GROK_API_KEY`、`DASHSCOPE_API_KEY` / `QWEN_API_KEY` / `ALIYUN_DASHSCOPE_API_KEY` 等）**只留在服务端宿主进程内**，优先从宿主 `llm` / `settings` / `credentials` 服务自动发现，再回退环境变量或 `$DSH_HOME/.credentials.yaml`。
+- 所有 API 密钥（`DEEPSEEK_API_KEY`、`OPENROUTER_API_KEY`、`BIGMODEL_CODING_API_KEY`（Coding Plan 订阅专用）、`BIGMODEL_API_KEY`（传统资源包）、`KIMI_CODING_API_KEY` / `KIMI_CODE_API_KEY` / `KIMI_API_KEY`、`MOONSHOT_API_KEY`、`XAI_MANAGEMENT_API_KEY` + `XAI_TEAM_ID`、`XAI_API_KEY` / `GROK_API_KEY`、`DASHSCOPE_API_KEY` / `QWEN_API_KEY` / `ALIYUN_DASHSCOPE_API_KEY` 等）**只留在服务端宿主进程内**，优先从宿主 `llm` / `settings` / `credentials` 服务自动发现，再回退环境变量或 `$DSH_HOME/.credentials.yaml`。
 - 所有 HTTP 路由（共 8 条精确路由）均强制 `auth: 'required'` 并执行同源准入校验（兼容旧版 `connection.requestRejection`/`connection.admit` 与 DSH 0.3.0+ `webServer` `peer` 鉴权）。
 - 接口响应、前端状态、错误消息与日志均经过脱敏处理，绝不返回任何密钥、Cookie、授权头或会话对话正文。
 - 停用本插件后，悬浮 Dock、后台轮询与峰谷默认模型切换均会停止；已保存在 `~/.dsh/agent-quota/` 的配置与本地账本保留不变。
@@ -58,7 +58,7 @@ DeepSeek Harness（DSH）网页端左下角悬浮多智能体资源监控 Dock�
 dsh plugin --profile desktop add dsh-agent-quota
 
 # 或从本地打包好的 .tgz 安装
-dsh plugin --profile desktop add ./dsh-agent-quota-0.15.3.tgz
+dsh plugin --profile desktop add ./dsh-agent-quota-0.16.0.tgz
 ```
 
 也可在 DSH 桌面端 **插件（Plugins） → 添加插件（Add plugin）** 中选择本地插件目录或 `.tgz` 包。
@@ -71,7 +71,7 @@ dsh plugin --profile desktop add ./dsh-agent-quota-0.15.3.tgz
 - **两套六档头像与诚实映射**：
   - 既有四家（Codex / Antigravity Gemini / Claude / GLM）使用 `art-v8`（DSH-Quota-v8）六档：`70–100%` `healthy`（元气满满）/ `45–70%` `calm`（从容）/ `25–45%` `strained`（吃力）/ `10–25%` `exhausted`（硬撑）/ `0–10%` `critical`（即将耗尽）/ `0%` `depleted`（用完），未知回退 `calm` 灰显。v8 更新 16 张、沿用 8 张；旧版 `art-v7` 原样留档，不再嵌入客户端。
   - 新增四家（Kimi / Grok / 千问 / DeepSeek）使用内嵌 `ai-quota-24-v3` 六档，按有效剩余百分比从高到低一一保序映射：`70–100%` → `full`（满额）/ `45–70%` → `healthy`（充足）/ `25–45%` → `normal`（正常）/ `10–25%` → `strained`（吃力）/ `0–10%` → `critical`（将耗尽）/ `0%` → `depleted`（已用完）；未知、仅金额未设预算或仅连通性时回退本家 `normal` 灰显，不当成 0 或满额。
-  - **纯金额与连通性诚实边界**：有真实官方百分比（如 Kimi Code）直接映射上方槽位的六档；纯金额（Moonshot / xAI Credits / DeepSeek）默认不瞎设人民币/美元阈值——余额 ≤ 0 明确判为 `depleted`，余额 > 0 且未填参考预算时仅展示真实金额；用户可在「显示设置 → 扩展供应商与参考预算」填入个人参考预算启用六档水位（并在浮层显式标注「个人参考预算水位，非官方百分比」）；底部栏统一采用“模型厂商健康档”，默认不随余额档改变；官方 DeepSeek 在设置里仍可主动切换为「大肥鱼六档（按余额/预算水位）」。素材来源与加工见 [docs/ART-CREDITS.md](docs/ART-CREDITS.md)。
+  - **纯金额与连通性诚实边界**：有真实官方百分比（如 Kimi Code）直接映射上方槽位的六档；纯金额（Moonshot / xAI Credits / DeepSeek）默认不瞎设人民币/美元阈值——余额 ≤ 0 明确判为 `depleted`，余额 > 0 且未填参考预算时仅展示真实金额；用户可在「显示设置 → 扩展供应商与参考预算」填入个人参考预算启用六档水位（并在浮层显式标注「个人参考预算水位，非官方百分比」）；底部栏统一采用“模型厂商健康档”，默认不随余额档改变；官方 DeepSeek 在设置里仍可主动切换为「大肥鱼六档（按余额/预算水位）」。GLM 同厂多产品规则：同一家可以同时出售资源包与订阅，但凭据名、监测接口、响应结构和额度单位不同，适配器按产品分别探测，不会用一套 API 的字段解释另一套响应；素材来源与加工见 [docs/ART-CREDITS.md](docs/ART-CREDITS.md)。
 
 ## 本地开发与自验
 

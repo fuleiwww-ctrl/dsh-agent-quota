@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0 (2026-12-21)
+
+- **GLM 接入 Coding Plan 订阅且自动按产品路由**：旧版只查 `BIGMODEL_API_KEY` 的 Token 资源包接口，接上 `bigmodel-coding`（Lite 订阅）后仍显示已耗尽的旧包。现在优先读取独立凭据 `BIGMODEL_CODING_API_KEY`（兼容 `ZAI_CODING_CN_API_KEY` / `GLM_CODING_API_KEY`）并请求独立官方配额接口 `GET https://open.bigmodel.cn/api/monitor/usage/quota/limit`；解析 `data.level` 与 `data.limits[]` 的 `CREDIT_LIMIT` / `TOKENS_LIMIT`：unit=3 为 5 小时窗口、unit=6 为周窗口，分别显示 Credits/Token 余量、百分比、重置时间，双弧渲染沿用通用多环逻辑。
+- **同厂资源包与订阅分开识别、按真实可用额度切换**：订阅凭据/接口与资源包凭据/接口不同，分别解析；订阅有效且仍有可用额度时只展示订阅；仅在未配置订阅 Key，或订阅报错/额度全 0 而旧资源包仍有正余量时才切到资源包并在详情注明；旧包已耗尽时不会覆盖订阅的 0% 或具体错误。资源包兼容路径保留给仍在使用它的其他用户，不影响当前订阅优先。
+- 新增 `test/glmCoding.test.mjs` 覆盖真实接口结构夹具、缺字段/0 额/token 窗口、401/业务码、同厂自动切换与旧包兼容。
+
 ## 0.15.3 (2026-12-21)
 
 - **公开发布清理**：移除源码中的本机绝对路径（Codex 的 Node 可执行文件改由 `DSH_NODE_PATH`、npm 全局目录、`PATH` 与标准安装目录通用解析；测试/预览临时目录统一用 `os.tmpdir()`；原始素材双联图改由 `--sheet` 显式提供；署名文档移除本地副本路径）。功能逻辑、素材像素与供应商识别规则不变。
