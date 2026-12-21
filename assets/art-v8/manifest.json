@@ -1,0 +1,947 @@
+{
+  "schema": "agent-quota-chibi-v8",
+  "archive": "DSH-Quota-v8.zip",
+  "archive_bytes": 10688799,
+  "archive_sha256": "e0318747bf1ba7e8d534df3744b1f097d2a8bcb4d941fbf434399fe8e3fc59a9",
+  "art_source": "Provided by user, 2026-12-21; DSH-Quota-v8.zip: twenty-four 512x512 RGBA PNGs (four characters x six states); 16 states updated and 8 states kept from v7",
+  "runtime": true,
+  "previous": "assets/art-v7 (kept unchanged as historical archive)",
+  "canvas": 256,
+  "visible": 248,
+  "alpha_cutoff": 16,
+  "format": "WebP q93, alpha_quality=100, exact, premultiplied resample",
+  "states": [
+    "healthy",
+    "calm",
+    "strained",
+    "exhausted",
+    "critical",
+    "depleted"
+  ],
+  "characters": {
+    "codex": {
+      "healthy": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            36,
+            18,
+            476,
+            494
+          ],
+          "visible_width": 440,
+          "visible_height": 476,
+          "bytes": 356074,
+          "sha256": "6b31fd8a00dd0e84e95506f2323945b13bae2b2f599314146a704ff2f01718cd"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            13,
+            4,
+            242,
+            252
+          ],
+          "visible_width": 229,
+          "visible_height": 248,
+          "longest_outline_px": 248,
+          "bytes": 35868,
+          "sha256": "712d3505786c852abe5a52b1b4fab0f5bfed5f3c54fcbd0c0bab0fa8b817eb0a"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.521008
+        },
+        "relation_to_v7": "preserved"
+      },
+      "calm": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            21,
+            21,
+            477,
+            483
+          ],
+          "visible_width": 456,
+          "visible_height": 462,
+          "bytes": 376128,
+          "sha256": "d26496c0222e123bb7ee114f9325059115222170dadd5e9b9fe438514c1e0b9f"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            5,
+            4,
+            250,
+            252
+          ],
+          "visible_width": 245,
+          "visible_height": 248,
+          "longest_outline_px": 248,
+          "bytes": 36742,
+          "sha256": "b9e55c51619d63c556dc4d9ae13a798438d8da7f7f5ffa66164a43ff77cb6e61"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.536797
+        },
+        "relation_to_v7": "updated"
+      },
+      "strained": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            43,
+            23,
+            480,
+            480
+          ],
+          "visible_width": 437,
+          "visible_height": 457,
+          "bytes": 361929,
+          "sha256": "1e06c2d3db24419461d0a09dbba770c52e97ec4fcbbf61d0657d29c3825f6b5b"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            9,
+            4,
+            246,
+            252
+          ],
+          "visible_width": 237,
+          "visible_height": 248,
+          "longest_outline_px": 248,
+          "bytes": 35332,
+          "sha256": "7b25eb48bb595e978f3eddd4562ae2907accbf4a6ed10afa74cfde2aa3361b70"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.54267
+        },
+        "relation_to_v7": "updated"
+      },
+      "exhausted": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            22,
+            22,
+            495,
+            492
+          ],
+          "visible_width": 473,
+          "visible_height": 470,
+          "bytes": 390382,
+          "sha256": "92c1eae5947902fb199d63b89efab5f5c1bdbb127c01196a523f5fe52a64b32b"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            4,
+            5,
+            252,
+            251
+          ],
+          "visible_width": 248,
+          "visible_height": 246,
+          "longest_outline_px": 248,
+          "bytes": 35910,
+          "sha256": "8f1cc78c76d8aca614c657a21b2c493d4ce97ffc2b7a473269d6e4f31ae60789"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.524313
+        },
+        "relation_to_v7": "updated"
+      },
+      "critical": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            26,
+            18,
+            485,
+            494
+          ],
+          "visible_width": 459,
+          "visible_height": 476,
+          "bytes": 367712,
+          "sha256": "4fe4cf059a7660dcbe7c06b443ef9e1c9c9ef4910b12ee24772acf1aad699b44"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            8,
+            4,
+            247,
+            252
+          ],
+          "visible_width": 239,
+          "visible_height": 248,
+          "longest_outline_px": 248,
+          "bytes": 37076,
+          "sha256": "074006faa87b20eb385a6fbbe23cc5e5826eb773456ec59eed94d03abb0b85b0"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.521008
+        },
+        "relation_to_v7": "preserved"
+      },
+      "depleted": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            32,
+            18,
+            480,
+            494
+          ],
+          "visible_width": 448,
+          "visible_height": 476,
+          "bytes": 344581,
+          "sha256": "1495842f0a63648c37486db08385df7d725bc96123539b65d622889ac4a5c8e2"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            11,
+            4,
+            244,
+            252
+          ],
+          "visible_width": 233,
+          "visible_height": 248,
+          "longest_outline_px": 248,
+          "bytes": 34614,
+          "sha256": "48479b59c650e63a778363f270eae989aed142aaea3baa8b4495f8fc8858c0f3"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.521008
+        },
+        "relation_to_v7": "preserved"
+      }
+    },
+    "antigravity": {
+      "healthy": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            24,
+            24,
+            487,
+            482
+          ],
+          "visible_width": 463,
+          "visible_height": 458,
+          "bytes": 424327,
+          "sha256": "dd033cc0a9a38e3bb7f1d4539136bef60b2f46c70547767f53fbeb5f3413370f"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            4,
+            5,
+            252,
+            250
+          ],
+          "visible_width": 248,
+          "visible_height": 245,
+          "longest_outline_px": 248,
+          "bytes": 38156,
+          "sha256": "56ae9c7e26cc66cc10d19888f7a1d35e76313501828cb8908d967d1202a9a66f"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.535637
+        },
+        "relation_to_v7": "updated"
+      },
+      "calm": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            18,
+            21,
+            487,
+            482
+          ],
+          "visible_width": 469,
+          "visible_height": 461,
+          "bytes": 412327,
+          "sha256": "18b3142760b5d53345de03f27ccfe0cb27de3dabe3ec105bfc3ce5a70a63882b"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            4,
+            6,
+            252,
+            250
+          ],
+          "visible_width": 248,
+          "visible_height": 244,
+          "longest_outline_px": 248,
+          "bytes": 35884,
+          "sha256": "234cd7048da2580c8f49f34a3ed7dd264f3f91bfadfe5c3653368eb4c1f27a73"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.528785
+        },
+        "relation_to_v7": "updated"
+      },
+      "strained": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            27,
+            24,
+            489,
+            493
+          ],
+          "visible_width": 462,
+          "visible_height": 469,
+          "bytes": 352486,
+          "sha256": "54f980256f41c68906c403398155b59d67d5fab37f2c07700e305e626511cae4"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            6,
+            4,
+            250,
+            252
+          ],
+          "visible_width": 244,
+          "visible_height": 248,
+          "longest_outline_px": 248,
+          "bytes": 32576,
+          "sha256": "3e0293fbc015e6b16dd5e46f1c5d2c054657116fc4c0a1a9dc20c09bf5b0af3b"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.528785
+        },
+        "relation_to_v7": "preserved"
+      },
+      "exhausted": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            18,
+            14,
+            494,
+            489
+          ],
+          "visible_width": 476,
+          "visible_height": 475,
+          "bytes": 427544,
+          "sha256": "1a9f25d2c5904a7a8b97e309269fe5cebcef324704e60aba5a20097cd0dd5217"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            4,
+            4,
+            252,
+            251
+          ],
+          "visible_width": 248,
+          "visible_height": 247,
+          "longest_outline_px": 248,
+          "bytes": 37000,
+          "sha256": "8cd8db67fee2e4cf90410a502e587fda2182b9de059ce26648d754b4058698b6"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.521008
+        },
+        "relation_to_v7": "updated"
+      },
+      "critical": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            30,
+            41,
+            478,
+            479
+          ],
+          "visible_width": 448,
+          "visible_height": 438,
+          "bytes": 383992,
+          "sha256": "bc5161fbcedf4a0a37890e50120cfab3c35d966fbb12066dde8921ee93059ec7"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            4,
+            7,
+            252,
+            249
+          ],
+          "visible_width": 248,
+          "visible_height": 242,
+          "longest_outline_px": 248,
+          "bytes": 36780,
+          "sha256": "326df10d835c91f96c2795a72fb9e0c8bdefab71d8b0a5e66b32e4896b2ee7d2"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.553571
+        },
+        "relation_to_v7": "updated"
+      },
+      "depleted": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            24,
+            48,
+            489,
+            491
+          ],
+          "visible_width": 465,
+          "visible_height": 443,
+          "bytes": 387135,
+          "sha256": "8593dfd140eca8fb4fc804756d50f8470add9f7c2a478d01925145b698b9c774"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            4,
+            10,
+            252,
+            246
+          ],
+          "visible_width": 248,
+          "visible_height": 236,
+          "longest_outline_px": 248,
+          "bytes": 37056,
+          "sha256": "95dc0092fbdb5e3c0c10ca5cb3c29988421c527b52f14b76909e5b7ecf3e0510"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.533333
+        },
+        "relation_to_v7": "updated"
+      }
+    },
+    "claude": {
+      "healthy": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            25,
+            29,
+            485,
+            486
+          ],
+          "visible_width": 460,
+          "visible_height": 457,
+          "bytes": 408387,
+          "sha256": "5646ec2a17a9cfd0d23f1beec7c916709e3181bf24dbaf5a9398ca1eb2bbc853"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            4,
+            5,
+            252,
+            251
+          ],
+          "visible_width": 248,
+          "visible_height": 246,
+          "longest_outline_px": 248,
+          "bytes": 37666,
+          "sha256": "bd3cbd19b5d51e178e79c24b385efcf235dfd31d169217d49828e9a50a997422"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.53913
+        },
+        "relation_to_v7": "updated"
+      },
+      "calm": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            19,
+            18,
+            493,
+            494
+          ],
+          "visible_width": 474,
+          "visible_height": 476,
+          "bytes": 417740,
+          "sha256": "402b6154826015b434dd5412191d33c421751fb3e357e7785bbe545200f4ae85"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            4,
+            4,
+            251,
+            252
+          ],
+          "visible_width": 247,
+          "visible_height": 248,
+          "longest_outline_px": 248,
+          "bytes": 38808,
+          "sha256": "0c8725c80135ec6de45b9f177baf7d3b53009263973db2b59ce3889d8d4a0e6a"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.521008
+        },
+        "relation_to_v7": "preserved"
+      },
+      "strained": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            25,
+            47,
+            485,
+            480
+          ],
+          "visible_width": 460,
+          "visible_height": 433,
+          "bytes": 383554,
+          "sha256": "831866787b0b3bd197c6961e212bf9c1b2822c674b01e37672298acfec6d45d2"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            4,
+            11,
+            252,
+            244
+          ],
+          "visible_width": 248,
+          "visible_height": 233,
+          "longest_outline_px": 248,
+          "bytes": 35850,
+          "sha256": "0bf3055e9cd2886708318d45f10b1f0ad87d14f73bd45e3c1194a6e010f81950"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.53913
+        },
+        "relation_to_v7": "updated"
+      },
+      "exhausted": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            17,
+            35,
+            495,
+            494
+          ],
+          "visible_width": 478,
+          "visible_height": 459,
+          "bytes": 396177,
+          "sha256": "748d74dd4eb5b1003deed22aad18f72ef6cab5872fb4d524c1a9d6f2dacfecff"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            4,
+            9,
+            252,
+            247
+          ],
+          "visible_width": 248,
+          "visible_height": 238,
+          "longest_outline_px": 248,
+          "bytes": 33480,
+          "sha256": "90016e9c32461452775432a9badc9c283b1721963d6965ff22026b9c4a8a7a5c"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.518828
+        },
+        "relation_to_v7": "updated"
+      },
+      "critical": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            54,
+            39,
+            484,
+            500
+          ],
+          "visible_width": 430,
+          "visible_height": 461,
+          "bytes": 363463,
+          "sha256": "35636bdf4e7448f652999d48737300f2dcce4d8d3ed6439a224c28c1cfb4ba3d"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            12,
+            4,
+            243,
+            252
+          ],
+          "visible_width": 231,
+          "visible_height": 248,
+          "longest_outline_px": 248,
+          "bytes": 35040,
+          "sha256": "d7841ae005cacc378362aa3d8ce5ad9cd3565b62ee901edc8520339194b9e727"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.537961
+        },
+        "relation_to_v7": "updated"
+      },
+      "depleted": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            6,
+            42,
+            505,
+            464
+          ],
+          "visible_width": 499,
+          "visible_height": 422,
+          "bytes": 341277,
+          "sha256": "711db3ca23a0ef346ba19ccf2393cd09ad32e69ba38ddec7b4c371a577dea64a"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            4,
+            23,
+            252,
+            233
+          ],
+          "visible_width": 248,
+          "visible_height": 210,
+          "longest_outline_px": 248,
+          "bytes": 28564,
+          "sha256": "f3cdd841729d1381915217ecf8d6ecee55e4100d0a9e7c88dbf56a48842953aa"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.496994
+        },
+        "relation_to_v7": "preserved"
+      }
+    },
+    "glm": {
+      "healthy": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            34,
+            26,
+            487,
+            485
+          ],
+          "visible_width": 453,
+          "visible_height": 459,
+          "bytes": 400508,
+          "sha256": "760a1c9c5e83ed823b33f0f8737c8b1c3a12d98ce459a49ccb1a6c48626a08f8"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            5,
+            4,
+            250,
+            252
+          ],
+          "visible_width": 245,
+          "visible_height": 248,
+          "longest_outline_px": 248,
+          "bytes": 35912,
+          "sha256": "1f50a5616669e05611f535d02ec328e7f5a0870cdc22c824bdf5bb5db9382579"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.540305
+        },
+        "relation_to_v7": "updated"
+      },
+      "calm": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            28,
+            31,
+            487,
+            484
+          ],
+          "visible_width": 459,
+          "visible_height": 453,
+          "bytes": 392773,
+          "sha256": "0cf85164f055d0dc8f79478935539fb307ad030d91945df8e5ed799593567b71"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            4,
+            5,
+            252,
+            250
+          ],
+          "visible_width": 248,
+          "visible_height": 245,
+          "longest_outline_px": 248,
+          "bytes": 35432,
+          "sha256": "52b2db710c997e4f31757558109d3209566d17b034abf460d56a8be62b8eaa56"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.540305
+        },
+        "relation_to_v7": "updated"
+      },
+      "strained": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            4,
+            42,
+            490,
+            490
+          ],
+          "visible_width": 486,
+          "visible_height": 448,
+          "bytes": 361933,
+          "sha256": "c2015cf041b02246ea8d55bc160543d920e4ade99050cb03536d96880bc66f67"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            4,
+            13,
+            252,
+            242
+          ],
+          "visible_width": 248,
+          "visible_height": 229,
+          "longest_outline_px": 248,
+          "bytes": 29914,
+          "sha256": "8c568c3c731b8f534160c382f11fd7f34d64ed0258bdf246c11177867741d338"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.510288
+        },
+        "relation_to_v7": "preserved"
+      },
+      "exhausted": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            13,
+            60,
+            496,
+            486
+          ],
+          "visible_width": 483,
+          "visible_height": 426,
+          "bytes": 393993,
+          "sha256": "e41d05fa8fdfa6aca760ba0edd89211919f0d97c9ed0e518a77b5f9959913633"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            4,
+            18,
+            252,
+            237
+          ],
+          "visible_width": 248,
+          "visible_height": 219,
+          "longest_outline_px": 248,
+          "bytes": 32212,
+          "sha256": "8f410b5c04c5e7567e768d6a2ea1554686432498b13f60258c8c6e9734cb7f1c"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.513458
+        },
+        "relation_to_v7": "updated"
+      },
+      "critical": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            35,
+            38,
+            484,
+            484
+          ],
+          "visible_width": 449,
+          "visible_height": 446,
+          "bytes": 377023,
+          "sha256": "43788c8b13beb3019315b26e0954a9be894c634da6fa3a9cf1b3d1dfadf3451c"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            4,
+            5,
+            252,
+            251
+          ],
+          "visible_width": 248,
+          "visible_height": 246,
+          "longest_outline_px": 248,
+          "bytes": 36292,
+          "sha256": "28a082b08953bd413ea9c2e125d46eb6cf71d29dcf92ee4b9a70830c9cfbd716"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.552339
+        },
+        "relation_to_v7": "updated"
+      },
+      "depleted": {
+        "source": {
+          "width": 512,
+          "height": 512,
+          "alpha_bbox": [
+            6,
+            94,
+            494,
+            460
+          ],
+          "visible_width": 488,
+          "visible_height": 366,
+          "bytes": 288095,
+          "sha256": "f7b7d39b594008234b01aaa7906660a8849695247bcf708925826aa6a36af8ac"
+        },
+        "output": {
+          "width": 256,
+          "height": 256,
+          "visible_bbox": [
+            4,
+            35,
+            252,
+            221
+          ],
+          "visible_width": 248,
+          "visible_height": 186,
+          "longest_outline_px": 248,
+          "bytes": 22752,
+          "sha256": "a746bb4428e6b5e6623d3b816fb60a8b06f391556a546fa602f8c9a4e5ea4404"
+        },
+        "layout": {
+          "slot_css_px": 44,
+          "longest_outline_css_px": 42.625,
+          "padding_source_px": 8,
+          "scale": 0.508197
+        },
+        "relation_to_v7": "preserved"
+      }
+    }
+  },
+  "totals": {
+    "updated_from_v7": 16,
+    "preserved_from_v7": 8
+  }
+}

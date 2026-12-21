@@ -1,0 +1,978 @@
+{
+  "schema": "agent-quota-candidate-art/v1",
+  "id": "ai-quota-24-v3",
+  "status": "integrated",
+  "runtime_integration": true,
+  "embedded_in_client": true,
+  "archive": "AI-Quota-24-v3.zip",
+  "archive_bytes": 9378964,
+  "archive_sha256": "7dce69ffd3225de3af4bbb9f078baf6896ca840cb8d044ed2aeb69a657f5376c",
+  "source_manifest_sha256": "c88bc85249fc279a8cc0fde26ef11f9102b249c6654bf065fc38b40472d1233b",
+  "art_source": "Provided by user, 2026-12-21; pack AI-Quota-24-v3.zip: 24 RGBA PNGs at 512x512 (four characters x six states) plus preview-64.png",
+  "candidate_note": "Integrated into runtime PROVIDER_CHIBI_ART (0.15.0+) for Kimi, Grok, Qwen, and DeepSeek. Unified six-tier quota states map 1-to-1 in descending order (healthy->full, calm->healthy, strained->normal, exhausted->strained, critical->critical, depleted->depleted; unknown->normal desaturated). Existing art-v7 four-provider portraits and DeepSeek peak/valley art remain intact.",
+  "state_mapping": {
+    "healthy": "full",
+    "calm": "healthy",
+    "strained": "normal",
+    "exhausted": "strained",
+    "critical": "critical",
+    "depleted": "depleted",
+    "unknown": "normal"
+  },
+  "canvas": 256,
+  "visible": 248,
+  "alpha_cutoff": 16,
+  "format": "WebP q93, alpha_quality=100, exact, premultiplied resample",
+  "states": [
+    "full",
+    "healthy",
+    "normal",
+    "strained",
+    "critical",
+    "depleted"
+  ],
+  "characters": {
+    "kimi": {
+      "label": "Kimi",
+      "states": {
+        "full": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/kimi/full.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              100,
+              38,
+              437,
+              482
+            ],
+            "visible_width": 337,
+            "visible_height": 444,
+            "bytes": 415716,
+            "sha256": "832544980de20ded547a9f96c4bfbd4885b8e4e61b35c94821f554382f42cfba"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/kimi/full.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              34,
+              4,
+              222,
+              252
+            ],
+            "visible_width": 188,
+            "visible_height": 248,
+            "bytes": 27422,
+            "sha256": "8f21921a4627a59bd0ec62ec852b9b1ce2e627f2b1c2a4ae7a791cf48098d2de"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.558559
+          }
+        },
+        "healthy": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/kimi/healthy.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              37,
+              31,
+              484,
+              471
+            ],
+            "visible_width": 447,
+            "visible_height": 440,
+            "bytes": 452209,
+            "sha256": "c79220b68aa9019e06beb9120a0e7ce8ab8e069ff6986110d13f5fb252b037f5"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/kimi/healthy.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              4,
+              6,
+              252,
+              250
+            ],
+            "visible_width": 248,
+            "visible_height": 244,
+            "bytes": 48200,
+            "sha256": "e315c802e19d8d6c52aab4dbf1bd4c6bac52053ebb16586da9ce0ef5c5afd677"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.55481
+          }
+        },
+        "normal": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/kimi/normal.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              49,
+              44,
+              476,
+              478
+            ],
+            "visible_width": 427,
+            "visible_height": 434,
+            "bytes": 368330,
+            "sha256": "da8cc94421d65623b706c0405b7e0558029db9bcd78174351ad5d40c95c3d7c2"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/kimi/normal.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              6,
+              4,
+              250,
+              252
+            ],
+            "visible_width": 244,
+            "visible_height": 248,
+            "bytes": 38154,
+            "sha256": "cef85ebd8e937fd225e897ed9d89ad1fc360d7309302df4d61db94762d4bdf96"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.571429
+          }
+        },
+        "strained": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/kimi/strained.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              56,
+              26,
+              455,
+              480
+            ],
+            "visible_width": 399,
+            "visible_height": 454,
+            "bytes": 423424,
+            "sha256": "094dca7635ac1760630bbbfff56845ff9ec428a789abc4b37aadb2d0af85a463"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/kimi/strained.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              19,
+              4,
+              237,
+              252
+            ],
+            "visible_width": 218,
+            "visible_height": 248,
+            "bytes": 41078,
+            "sha256": "c47baed94bfd2bf006cb33b8defa71d901ccd625bc350f701d4e60a5d674bad6"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.546256
+          }
+        },
+        "critical": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/kimi/critical.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              40,
+              50,
+              472,
+              475
+            ],
+            "visible_width": 432,
+            "visible_height": 425,
+            "bytes": 428052,
+            "sha256": "235d0895b212deebb6edcb3faf88d5476caf36328b48bce4d2def23a747010de"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/kimi/critical.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              4,
+              6,
+              252,
+              250
+            ],
+            "visible_width": 248,
+            "visible_height": 244,
+            "bytes": 46192,
+            "sha256": "bc180a7ef1b667f3efab162ebb7b6f761eb941df58a624d5e8f1ee28217ddb5f"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.574074
+          }
+        },
+        "depleted": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/kimi/depleted.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              24,
+              43,
+              493,
+              482
+            ],
+            "visible_width": 469,
+            "visible_height": 439,
+            "bytes": 437885,
+            "sha256": "60dc92d6410679a499b3c7ec8eae106fb2f696ff6d2ecd462e24235e1a088b6e"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/kimi/depleted.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              4,
+              12,
+              252,
+              244
+            ],
+            "visible_width": 248,
+            "visible_height": 232,
+            "bytes": 42110,
+            "sha256": "e05e16759e1ede32607b4e83c7e60c5dc33213ac613aae68fc7b8bb5f23bfc30"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.528785
+          }
+        }
+      }
+    },
+    "grok": {
+      "label": "Grok",
+      "states": {
+        "full": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/grok/full.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              80,
+              26,
+              432,
+              480
+            ],
+            "visible_width": 352,
+            "visible_height": 454,
+            "bytes": 413645,
+            "sha256": "a53c47d5de7c9dd9eb496c69bc0baa7c15c26949c33d54919f212cd358bfb900"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/grok/full.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              32,
+              4,
+              224,
+              252
+            ],
+            "visible_width": 192,
+            "visible_height": 248,
+            "bytes": 28762,
+            "sha256": "fc71e234044f076c15e1197c5a82c8021b10ffb7e14393aa7b1bb08c81ef4729"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.546256
+          }
+        },
+        "healthy": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/grok/healthy.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              75,
+              30,
+              465,
+              485
+            ],
+            "visible_width": 390,
+            "visible_height": 455,
+            "bytes": 400386,
+            "sha256": "d640e57c0d4dec4af3caabc1891812d2a91e2a9b6c353f1e6cda83b8348243ea"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/grok/healthy.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              21,
+              4,
+              234,
+              252
+            ],
+            "visible_width": 213,
+            "visible_height": 248,
+            "bytes": 41078,
+            "sha256": "129d664ec47a3f6b691c062d6b06e0e0ddbd561eee373ccb6e7fc9f483283c3f"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.545055
+          }
+        },
+        "normal": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/grok/normal.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              81,
+              27,
+              464,
+              481
+            ],
+            "visible_width": 383,
+            "visible_height": 454,
+            "bytes": 300198,
+            "sha256": "3af79af38cefee5836e395d545bfb996e4ba1fcf1a66dce410427ce097c2f6e9"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/grok/normal.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              23,
+              4,
+              232,
+              252
+            ],
+            "visible_width": 209,
+            "visible_height": 248,
+            "bytes": 32958,
+            "sha256": "0f187bec9e6f961a8399340a8e33c371ffb1530225c19f0e61ba77345b6942cc"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.546256
+          }
+        },
+        "strained": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/grok/strained.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              13,
+              50,
+              504,
+              494
+            ],
+            "visible_width": 491,
+            "visible_height": 444,
+            "bytes": 423187,
+            "sha256": "34436fbe300076d40094f4eb3c2027b2604f9c274324ded3ee3de041bdf39a7e"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/grok/strained.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              4,
+              16,
+              251,
+              240
+            ],
+            "visible_width": 247,
+            "visible_height": 224,
+            "bytes": 36504,
+            "sha256": "c407aad1678780c4452d5911d343fa6b91cf02635adde226d0629aa64cf2a5ab"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.505092
+          }
+        },
+        "critical": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/grok/critical.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              35,
+              43,
+              475,
+              468
+            ],
+            "visible_width": 440,
+            "visible_height": 425,
+            "bytes": 401033,
+            "sha256": "42bd478d8380950834289c88e97ea226bb183091b9279b13586a64b1259ef8dc"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/grok/critical.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              4,
+              8,
+              252,
+              248
+            ],
+            "visible_width": 248,
+            "visible_height": 240,
+            "bytes": 42670,
+            "sha256": "452e6f5278f0b3252fc0df73952004c580bfb15af04bffaec8b210ff273523dd"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.563636
+          }
+        },
+        "depleted": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/grok/depleted.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              62,
+              44,
+              480,
+              477
+            ],
+            "visible_width": 418,
+            "visible_height": 433,
+            "bytes": 410564,
+            "sha256": "f4377166db15ff3ec1e0a8c94d6f8b66e1eed8a35dfb18ce463995938fba8a8c"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/grok/depleted.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              8,
+              4,
+              247,
+              252
+            ],
+            "visible_width": 239,
+            "visible_height": 248,
+            "bytes": 41038,
+            "sha256": "85af6bb4aa4ab4d3e4d7675002bd3b645ac25c2b0ca8443550bb74242e76674a"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.572748
+          }
+        }
+      }
+    },
+    "qwen": {
+      "label": "千问",
+      "states": {
+        "full": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/qwen/full.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              106,
+              27,
+              451,
+              489
+            ],
+            "visible_width": 345,
+            "visible_height": 462,
+            "bytes": 434047,
+            "sha256": "d519ea89a75e597e8232af045e43ec368fdec4231e2f3210def7ccd6bd6589cd"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/qwen/full.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              35,
+              4,
+              220,
+              252
+            ],
+            "visible_width": 185,
+            "visible_height": 248,
+            "bytes": 24234,
+            "sha256": "87dc65e5f8eeb17e0bfecdb14877a7d5a773da71df3b08afc2ea7116d0d8c7e6"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.536797
+          }
+        },
+        "healthy": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/qwen/healthy.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              48,
+              30,
+              475,
+              479
+            ],
+            "visible_width": 427,
+            "visible_height": 449,
+            "bytes": 371028,
+            "sha256": "381a29f61b228a671485e36abb1f0e5100b620cba1399ff3905e01a4ef013406"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/qwen/healthy.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              10,
+              4,
+              246,
+              252
+            ],
+            "visible_width": 236,
+            "visible_height": 248,
+            "bytes": 42252,
+            "sha256": "337e282ee3ab3080a85a1b5e36465821f3c16309d1bec02dbc13da36d2fd65ee"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.552339
+          }
+        },
+        "normal": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/qwen/normal.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              51,
+              43,
+              453,
+              486
+            ],
+            "visible_width": 402,
+            "visible_height": 443,
+            "bytes": 322708,
+            "sha256": "a16bb647ac9af718eda97836ee9240789403b83a39e52c873f60883d0eea958e"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/qwen/normal.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              15,
+              4,
+              240,
+              252
+            ],
+            "visible_width": 225,
+            "visible_height": 248,
+            "bytes": 31918,
+            "sha256": "297413f2f1e8a64d4d3dff739ff668bf9067211389568fbc3563af3f5ac96d41"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.559819
+          }
+        },
+        "strained": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/qwen/strained.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              62,
+              30,
+              447,
+              474
+            ],
+            "visible_width": 385,
+            "visible_height": 444,
+            "bytes": 358492,
+            "sha256": "a15512030851108f997677419cd6a7da8b3f447986f60ae720337a5a1fe31ba8"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/qwen/strained.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              20,
+              4,
+              235,
+              252
+            ],
+            "visible_width": 215,
+            "visible_height": 248,
+            "bytes": 38210,
+            "sha256": "2ac389f8e84f3f2ea453991338aeb03fc578fe8751a40473ca58e7883f8e0a1b"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.558559
+          }
+        },
+        "critical": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/qwen/critical.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              51,
+              33,
+              451,
+              474
+            ],
+            "visible_width": 400,
+            "visible_height": 441,
+            "bytes": 365987,
+            "sha256": "68c311f47e90f7a885a1eacd85f9d6d19f248a959b57b4e44af26b3c179f9375"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/qwen/critical.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              15,
+              4,
+              240,
+              252
+            ],
+            "visible_width": 225,
+            "visible_height": 248,
+            "bytes": 42520,
+            "sha256": "0b10bfc4e878790788f6ef8b66b648e7f3445a5be552c9a7f6c5f8d74708a98f"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.562358
+          }
+        },
+        "depleted": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/qwen/depleted.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              32,
+              96,
+              488,
+              464
+            ],
+            "visible_width": 456,
+            "visible_height": 368,
+            "bytes": 300781,
+            "sha256": "47137a2c3f23f8222c8eb843f5a7b3fd5b85dcf56615a4cad2dbc4f0cbfd08f7"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/qwen/depleted.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              4,
+              28,
+              252,
+              228
+            ],
+            "visible_width": 248,
+            "visible_height": 200,
+            "bytes": 32218,
+            "sha256": "1164ee167bc9a5aec66ad7d1aca45cd713ccf97b6e290a5f37435e5d5aeae990"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.54386
+          }
+        }
+      }
+    },
+    "deepseek": {
+      "label": "大肥鱼",
+      "states": {
+        "full": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/deepseek/full.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              96,
+              19,
+              444,
+              490
+            ],
+            "visible_width": 348,
+            "visible_height": 471,
+            "bytes": 431108,
+            "sha256": "eb975ef08111c2765281efeaa700aefcc48941711dbe65783d9ef610d8f0b67f"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/deepseek/full.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              36,
+              4,
+              219,
+              252
+            ],
+            "visible_width": 183,
+            "visible_height": 248,
+            "bytes": 23982,
+            "sha256": "5175d63cb9c8db119a4d4d40f0f41b38c2dcfa46095e2e538e4bcc664873bbaf"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.526539
+          }
+        },
+        "healthy": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/deepseek/healthy.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              59,
+              30,
+              481,
+              472
+            ],
+            "visible_width": 422,
+            "visible_height": 442,
+            "bytes": 315771,
+            "sha256": "dbb0a26f8ef72308b7a679c9aefb1de28b46d7f4629e65ebe2f7655977668b7c"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/deepseek/healthy.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              9,
+              4,
+              246,
+              252
+            ],
+            "visible_width": 237,
+            "visible_height": 248,
+            "bytes": 37892,
+            "sha256": "3004790431cdf3853d5cab0ef31523562369354291dff47fa8b402d067b62946"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.561086
+          }
+        },
+        "normal": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/deepseek/normal.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              81,
+              24,
+              478,
+              488
+            ],
+            "visible_width": 397,
+            "visible_height": 464,
+            "bytes": 293253,
+            "sha256": "8b3ba300ba6fcacb634fe3bb9d823e90dacb1f5b352c9f64297261bd180b9027"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/deepseek/normal.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              22,
+              4,
+              234,
+              252
+            ],
+            "visible_width": 212,
+            "visible_height": 248,
+            "bytes": 28098,
+            "sha256": "1a2237e5ef75c13080b8a1b06790d0e764c898b5613fa46fe4311eb2cb86d48b"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.534483
+          }
+        },
+        "strained": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/deepseek/strained.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              26,
+              31,
+              452,
+              472
+            ],
+            "visible_width": 426,
+            "visible_height": 441,
+            "bytes": 315613,
+            "sha256": "727ecd3abac3c1448ff1f42029a5e151d10d82fe121c3ae5a1d50365911c0014"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/deepseek/strained.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              8,
+              4,
+              248,
+              252
+            ],
+            "visible_width": 240,
+            "visible_height": 248,
+            "bytes": 36412,
+            "sha256": "5523c5d8e657be3506b16726576b93daf4118ae1cef7f82eaa2d0c1b9e29635e"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.562358
+          }
+        },
+        "critical": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/deepseek/critical.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              38,
+              50,
+              470,
+              470
+            ],
+            "visible_width": 432,
+            "visible_height": 420,
+            "bytes": 341406,
+            "sha256": "c95a1bca7056b9b610e8533e74722cfbb95e168bcde7e715c0a53b7b40012f9c"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/deepseek/critical.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              4,
+              7,
+              252,
+              248
+            ],
+            "visible_width": 248,
+            "visible_height": 241,
+            "bytes": 40702,
+            "sha256": "9d0c4b0538740793ccf04579b4ae7385dc4a0bfd78a7a828e9536206b239af1d"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.574074
+          }
+        },
+        "depleted": {
+          "source": {
+            "path": "assets/candidates/ai-quota-24-v3/source/deepseek/depleted.png",
+            "width": 512,
+            "height": 512,
+            "alpha_bbox": [
+              49,
+              43,
+              473,
+              468
+            ],
+            "visible_width": 424,
+            "visible_height": 425,
+            "bytes": 268941,
+            "sha256": "2e748f54e10cfa9a5b1af7ea4271fcc9e385ebd36224fb7eb7e82446a5a3b75b"
+          },
+          "output": {
+            "path": "assets/candidates/ai-quota-24-v3/deepseek/depleted.webp",
+            "width": 256,
+            "height": 256,
+            "visible_bbox": [
+              4,
+              4,
+              251,
+              252
+            ],
+            "visible_width": 247,
+            "visible_height": 248,
+            "bytes": 34474,
+            "sha256": "a05ce9e7fc7dc76f7e8f23417da67151e0646dec05908ff0a25cd376a7ff612e"
+          },
+          "layout": {
+            "slot_css_px": 44,
+            "longest_outline_css_px": 42.625,
+            "padding_source_px": 8,
+            "scale": 0.583529
+          }
+        }
+      }
+    }
+  },
+  "preview": {
+    "path": "assets/candidates/ai-quota-24-v3/preview.png",
+    "bytes": 1111412,
+    "sha256": "2dc08e17477898c3515352fa0309d7cd8fc0098592c340e1034bb716d973ab4c"
+  },
+  "totals": {
+    "source_images": 24,
+    "normalized_images": 24,
+    "normalized_bytes": 879078
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "name": "dsh-agent-quota",
+  "version": "0.15.3",
+  "description": "Standalone multi-agent resource and balance monitor dock for DeepSeek Harness (Codex, Antigravity Gemini/Claude, GLM, OpenRouter, Kimi/Moonshot, Grok/xAI, Qwen/DashScope, and built-in DeepSeek balance/usage/peak-valley pricing).",
+  "type": "module",
+  "main": "./index.js",
+  "icon": "icon.svg",
+  "license": "MIT",
+  "author": "fuleiwww-ctrl",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fuleiwww-ctrl/dsh-agent-quota.git"
+  },
+  "homepage": "https://github.com/fuleiwww-ctrl/dsh-agent-quota#readme",
+  "bugs": {
+    "url": "https://github.com/fuleiwww-ctrl/dsh-agent-quota/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "dsh-bundle",
+    "agent-quota",
+    "balance-monitor",
+    "token-monitor",
+    "deepseek",
+    "codex",
+    "antigravity",
+    "glm",
+    "openrouter",
+    "kimi",
+    "moonshot",
+    "grok",
+    "xai",
+    "qwen",
+    "dashscope"
+  ],
+  "engines": {
+    "node": ">=22.0.0",
+    "dsh": "^0.2.2-alpha.2 || ^0.2.3-alpha.1 || ^0.3.0-alpha.1 || ^0.3.0-rc.1"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.0",
+    "react": "^18.2.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "lib",
+    "locale",
+    "docs/DETAIL.md",
+    "docs/DETAIL.zh.md",
+    "docs/preview.svg",
+    "docs/ART-CREDITS.md",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test test/engine.test.mjs test/host.test.mjs test/deepseekBilling.test.mjs test/openrouter.test.mjs test/providers.test.mjs test/schedule.test.mjs test/quotaTiers.test.mjs test/resetCredits.test.mjs test/positionAnchor.test.mjs test/dispatchRefresh.test.mjs test/antigravityDisabled.test.mjs test/packaging.test.mjs",
+    "test:assets": "node test/assets.test.mjs",
+    "check:syntax": "node --check index.js && node --check client.js && node --check lib/deepseekBilling.js && node --check lib/providerIdentity.js && node --check lib/providerDiscovery.js && node --check lib/adapters/kimi.js && node --check lib/adapters/grok.js && node --check lib/adapters/qwen.js && node --check lib/adapters/deepseek.js",
+    "pack:check": "npm pack --dry-run"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}

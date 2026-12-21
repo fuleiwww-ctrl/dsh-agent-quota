@@ -1,0 +1,128 @@
+{
+  "schema": "agent-quota-deepseek-price-v8",
+  "art_source": "Provided by user on 2026-12-17 (1774x887 RGBA dual sheet); left=peak (pouting with orange sun purse), right=valley (happy cheering with green sparkles). Original artwork preserved without redraw.",
+  "source_sheet": {
+    "file": "aq-v8-deepseek-price-source-20261217.png",
+    "sha256": "cb200da79fc455c2ee63ecf0613b8dd5f71ba3a1d3cd007b692604f54ca7f891",
+    "width": 1774,
+    "height": 887,
+    "split_x": 887
+  },
+  "canvas": 256,
+  "visible": 248,
+  "alpha_cutoff": 16,
+  "format": "WebP q93, alpha_quality=100, exact, premultiplied Lanczos resample",
+  "neutral_fallback": "assets/art-v6/deepseek/healthy.webp",
+  "variants": {
+    "peak": {
+      "side": "left",
+      "meaning": "峰价（左边鼓嘴捧橙色太阳圆牌）",
+      "source_png": {
+        "path": "source/deepseek-peak.png",
+        "width": 887,
+        "height": 887,
+        "alpha_bbox": [
+          48,
+          13,
+          861,
+          881
+        ],
+        "visible_width": 813,
+        "visible_height": 868,
+        "bytes": 930393,
+        "sha256": "bae248e3513a36ae30b109903a63b5d514c9ee59adda4dd17cb39bedf3c8c9ce"
+      },
+      "clean_png": {
+        "path": "deepseek-peak-clean.png",
+        "width": 512,
+        "height": 512,
+        "visible_bbox": [
+          23,
+          8,
+          488,
+          504
+        ],
+        "visible_width": 465,
+        "visible_height": 496,
+        "bytes": 337358,
+        "sha256": "56ad83123d61857924e9c421280de816cac95e4611728e420470d0ec200bec86"
+      },
+      "output": {
+        "path": "deepseek-peak.webp",
+        "width": 256,
+        "height": 256,
+        "visible_bbox": [
+          12,
+          4,
+          244,
+          252
+        ],
+        "visible_width": 232,
+        "visible_height": 248,
+        "centroid_norm": [
+          0.4966,
+          0.5736
+        ],
+        "transparent_ratio": 0.3975,
+        "opaque_ratio": 0.568,
+        "bytes": 25102,
+        "sha256": "fcc7ed17ddd4afd405672b83f6515bd1bdc9d49e6439be72d9eeec760112fd92"
+      }
+    },
+    "valley": {
+      "side": "right",
+      "meaning": "谷价（右边举手开心笑带绿色闪光）",
+      "source_png": {
+        "path": "source/deepseek-valley.png",
+        "width": 887,
+        "height": 887,
+        "alpha_bbox": [
+          28,
+          16,
+          845,
+          887
+        ],
+        "visible_width": 817,
+        "visible_height": 871,
+        "bytes": 959761,
+        "sha256": "5ecd60214a36873d968c9100e6390021613625f7a85284ba3da16ee74b574162"
+      },
+      "clean_png": {
+        "path": "deepseek-valley-clean.png",
+        "width": 512,
+        "height": 512,
+        "visible_bbox": [
+          23,
+          8,
+          488,
+          504
+        ],
+        "visible_width": 465,
+        "visible_height": 496,
+        "bytes": 345528,
+        "sha256": "0ad589eee2b9c656a65470099814509491f045343300bf83f5d2a62c88ea6a13"
+      },
+      "output": {
+        "path": "deepseek-valley.webp",
+        "width": 256,
+        "height": 256,
+        "visible_bbox": [
+          11,
+          4,
+          244,
+          251
+        ],
+        "visible_width": 233,
+        "visible_height": 247,
+        "centroid_norm": [
+          0.4891,
+          0.5601
+        ],
+        "transparent_ratio": 0.3795,
+        "opaque_ratio": 0.5742,
+        "bytes": 28384,
+        "sha256": "fc7637b3eafb4489851fb87c9fd93bae4cdcd98e12f1c11160ef8327b535b902"
+      }
+    }
+  }
+}

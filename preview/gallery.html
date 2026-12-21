@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多智能体资源监控 Dock · 经典横排与可切换竖排总览</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1400px;height:1600px;overflow:hidden}
+  body{font-family:"Segoe UI Variable","Segoe UI","Microsoft YaHei UI","Noto Sans CJK SC",sans-serif;color:#eaf2ff;background:radial-gradient(1200px 500px at 12% 0%,#13243e 0%,transparent 72%),linear-gradient(145deg,#0c1424,#0b1320 62%,#0a111c);padding:25px 32px 18px}
+  header{height:68px;display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:2.6px;color:#82b9e8;margin:0 0 4px}
+  h1{margin:0;font-size:27px;line-height:1.12;letter-spacing:.3px;font-weight:760}
+  header p{margin:6px 0 0;color:#98acc9;font-size:12px}
+  .pill{flex:none;margin-top:4px;border:1px solid #756137;border-radius:999px;background:#2f291d;color:#efc983;padding:4px 11px;font-size:11px;font-weight:650;white-space:nowrap}
+  .section-head{display:flex;align-items:center;gap:9px;margin:2px 0 8px;height:24px}
+  .section-head h2{margin:0;font-size:15px;line-height:1.2;font-weight:720;color:#ecf4ff;white-space:nowrap}
+  .section-head .tag{font-size:11px;color:#a9c7e6;border:1px solid #36516d;border-radius:6px;padding:2px 7px;background:#142337;white-space:nowrap}
+  .section-head .note{font-size:11px;color:#8299b9;margin-left:2px;white-space:nowrap}
+  .rule{height:1px;flex:1;background:linear-gradient(90deg,#28415e,transparent)}
+  .stage{display:grid;grid-template-columns:660px 660px;gap:10px 16px;align-items:start}
+  .cell{border:1px solid #273850;border-radius:15px;background:linear-gradient(145deg,#121d30,#0f1829);padding:8px 11px 7px;overflow:hidden}
+  .cell-head{display:flex;align-items:center;gap:7px;height:20px;margin-bottom:1px;white-space:nowrap}
+  .cell-head b{font-size:12px;color:#e5efff;font-weight:700}
+  .cell-head .idx{font-size:10px;color:#6e8eb4;font-variant-numeric:tabular-nums}
+  .cell-head .desc{font-size:10.5px;color:#8fa7c6;overflow:hidden;text-overflow:ellipsis}
+  .cell-head .size{margin-left:auto;color:#7897be;font-size:10px;font-variant-numeric:tabular-nums}
+  .shot{display:block;max-width:100%;width:548px;height:auto;margin:5px auto 6px;border-radius:10px}
+  .notes{background:linear-gradient(145deg,#111d2e,#0d1828);padding:14px 16px;border-color:#2b405a;min-height:174px}
+  .notes h3{font-size:12.5px;color:#9bcff3;margin:0 0 6px;font-weight:700}
+  .notes p{font-size:11.5px;color:#aebed4;line-height:1.72;margin:0 0 4px}
+  .notes b{color:#eef5ff;font-weight:650}
+  .vertical{margin-top:10px}
+  .stage-v{display:grid;grid-template-columns:repeat(4,322px);gap:16px}
+  .stage-v .cell{height:536px;padding:8px 10px 7px}
+  .frame-v{width:300px;height:500px;margin:0 auto;border:0;display:block;background:transparent}
+  footer{margin-top:7px;display:flex;align-items:center;justify-content:space-between;color:#738ba9;font-size:10.5px;line-height:1.4;height:16px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <p class="eyebrow">DSH · AGENT QUOTA DOCK</p>
+    <h1>多智能体资源监控 Dock <span style="font-size:18px;color:#8fbbe0;font-weight:650">/ 原版横排 · 可切换竖排 2×2</span></h1>
+    <p>撤回整卡缩放与横排重设计：横向恢复原有四只大环与经典底栏，保持原始固定尺寸；竖向四仪表 2×2 也沿用原横排的大环、头像、字号字重、徽章与底栏规格，只调整排布 · 同一份额度、头像表情、峰谷与提醒 · 左键点仪表可切换显示的渠道</p>
+  </div>
+  <span class="pill">离线预览 · 演示数据，非真实额度</span>
+</header>
+
+<section aria-label="原版横排状态总览">
+  <div class="section-head"><h2>横向 · 恢复经典原貌</h2><span class="tag">固定尺寸 512×224 · 不做整卡缩放</span><span class="note">四只大环、头像、角色名和底部四列保持原版；以下均为真实浏览器抓取的离线演示画面</span><i class="rule"></i></div>
+  <div class="stage">
+    <div class="cell"><div class="cell-head"><span class="idx">01</span><b>经典横排 · 健康谷价</b><span class="desc">原四环一排、原底栏与字号</span><span class="size">原版 1×</span></div><img class="shot" src="shots/dock-horizontal-normal.png" alt="恢复后的经典横排健康谷价面板"></div>
+    <div class="cell"><div class="cell-head"><span class="idx">02</span><b>经典横排 · 右上工具组</b><span class="desc">悬停看见排布切换按钮，点在原四按钮组内</span><span class="size">原版 1×</span></div><img class="shot" src="shots/dock-horizontal-tools.png" alt="经典横排悬停后显示右上角刷新、排布切换、设置和收起按钮"></div>
+    <div class="cell"><div class="cell-head"><span class="idx">03</span><b>经典横排 · 低额度峰价</b><span class="desc">Codex 右下 45h，Antigravity 两池合并提醒</span><span class="size">原版 1×</span></div><img class="shot" src="shots/dock-horizontal-low.png" alt="经典横排低额度峰价面板与周额度倒计时"></div>
+    <div class="cell"><div class="cell-head"><span class="idx">04</span><b>经典横排 · 额度耗尽</b><span class="desc">归零告警保留，Gemini 33h 与 Claude 38h 分列</span><span class="size">原版 1×</span></div><img class="shot" src="shots/dock-horizontal-empty.png" alt="经典横排耗尽峰价面板与各池倒计时"></div>
+    <div class="cell notes">
+      <h3>横排这边改了什么</h3>
+      <p><b>保留原版：</b>大圆环、头像和文字均保持原始大小，下面是 DeepSeek 品牌、余额、今日用量、今日费用。没有改成右侧信息 2×2、没有改成 340px 紧凑横条，也不再把整张卡按窗口倍率缩小。</p>
+      <p><b>窗口变化时：</b>常规窗口下仍是约 <b>512×224 CSS 像素</b>；原有极窄窗口的经典自适应回退照旧。整卡变换、缩放倍率计算和相关状态已撤掉。</p>
+    </div>
+    <div class="cell notes">
+      <h3>怎么切到竖排</h3>
+      <p><b>点仪表换来源：</b>左键点任一环形头像会打开来源菜单，目前含 Codex、Gemini、Claude、GLM-5.3 与自动查询的 GLM-5.4；替换当前格，选已占用的来源则交换。悬停仍只放大头像并显示原详情。</p>
+      <p><b>竖排也沿用原规格：</b>宽 <b>272 CSS 像素</b>，四枚约 <b>104.5px 的大环</b>、头像、角色名与大号底栏字都保留，卡片随内容自然长到约 <b>445px</b>（异常状态多一行约 475px）。沿用你确认的排版：<b>tokens 跟在「今日用量」标签行</b>，数值「128.4 万」独立完整，单位字体也与横排一致。设置临时展开时仍回到完整面板。</p>
+    </div>
+  </div>
+</section>
+
+<section class="vertical" aria-label="竖排状态总览">
+  <div class="section-head"><h2>竖向 · 沿用横排大环与大字</h2><span class="tag">2×2 排布 · 底部三列摘要 · tokens留在标签行</span><span class="note">272×445.2 CSS px · 大环 104.5px 原规格 · 异常约 475.2px · 右上角切换并记住选择</span><i class="rule"></i></div>
+  <div class="stage-v">
+    <div class="cell"><div class="cell-head"><span class="idx">05</span><b>竖排 · 健康谷价</b><span class="size">272×445</span></div><iframe class="frame-v" data-expect-layout="vertical" src="harness.html?embed=1&x=14&y=10&demo=normal&layout=vertical"></iframe></div>
+    <div class="cell"><div class="cell-head"><span class="idx">06</span><b>竖排 · 全面偏低峰价</b><span class="size">272×445</span></div><iframe class="frame-v" data-expect-layout="vertical" src="harness.html?embed=1&x=14&y=10&demo=low&layout=vertical"></iframe></div>
+    <div class="cell"><div class="cell-head"><span class="idx">07</span><b>竖排 · 耗尽峰价</b><span class="size">272×445</span></div><iframe class="frame-v" data-expect-layout="vertical" src="harness.html?embed=1&x=14&y=10&demo=empty&layout=vertical"></iframe></div>
+    <div class="cell"><div class="cell-head"><span class="idx">08</span><b>竖排 · 数据不可用</b><span class="size">272×475</span></div><iframe class="frame-v" data-expect-layout="vertical" src="harness.html?embed=1&x=14&y=10&demo=error&layout=vertical"></iframe></div>
+  </div>
+</section>
+<footer><span>横向：原版 512×224.33 CSS px，固定尺寸不缩放，保留低/耗尽状态提醒 · 竖向：272 宽，健康/低/耗尽约 445.2px、异常约 475.2px · 大环与文字保持横排规格，仅排布变化 · 以上为离线真实渲染</span><span>本地演示数据 · 隔离于真实运行面板 · v0.15.0</span></footer>
+</body>
+</html>

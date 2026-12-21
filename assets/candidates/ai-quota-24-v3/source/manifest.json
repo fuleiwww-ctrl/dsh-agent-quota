@@ -1,0 +1,51 @@
+{
+  "size": 512,
+  "states": {
+    "full": "满额",
+    "healthy": "充足",
+    "normal": "正常",
+    "strained": "吃力",
+    "critical": "将耗尽",
+    "depleted": "已用完"
+  },
+  "characters": {
+    "kimi": "Kimi",
+    "grok": "Grok",
+    "qwen": "千问",
+    "deepseek": "大肥鱼"
+  },
+  "sprites": {
+    "kimi": {
+      "full": "kimi/full.png",
+      "healthy": "kimi/healthy.png",
+      "normal": "kimi/normal.png",
+      "strained": "kimi/strained.png",
+      "critical": "kimi/critical.png",
+      "depleted": "kimi/depleted.png"
+    },
+    "grok": {
+      "full": "grok/full.png",
+      "healthy": "grok/healthy.png",
+      "normal": "grok/normal.png",
+      "strained": "grok/strained.png",
+      "critical": "grok/critical.png",
+      "depleted": "grok/depleted.png"
+    },
+    "qwen": {
+      "full": "qwen/full.png",
+      "healthy": "qwen/healthy.png",
+      "normal": "qwen/normal.png",
+      "strained": "qwen/strained.png",
+      "critical": "qwen/critical.png",
+      "depleted": "qwen/depleted.png"
+    },
+    "deepseek": {
+      "full": "deepseek/full.png",
+      "healthy": "deepseek/healthy.png",
+      "normal": "deepseek/normal.png",
+      "strained": "deepseek/strained.png",
+      "critical": "deepseek/critical.png",
+      "depleted": "deepseek/depleted.png"
+    }
+  }
+}

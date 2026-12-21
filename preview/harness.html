@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSH 智能体资源监控 · 离线预览</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:transparent}
+  html.stage body{
+    background:radial-gradient(ellipse at bottom left,#142439,#080e19 80%);
+  }
+  .preview-bar{
+    position:fixed;left:16px;top:12px;z-index:20;
+    display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+    padding:6px 10px;border-radius:10px;
+    background:rgba(16,26,42,.88);border:1px solid #324157;
+    font:12px/1.3 Arial,'Microsoft YaHei UI',sans-serif;color:#9eb5d4;
+  }
+  .preview-bar strong{color:#ffd58e;font-weight:700}
+  .preview-bar a{
+    color:#cfe3ff;text-decoration:none;padding:3px 8px;border-radius:6px;
+    background:#1a293e;border:1px solid #324157;
+  }
+  .preview-bar a:hover{background:#243855}
+  .preview-bar a.on{border-color:#75cfff;color:#fff;background:#204068}
+</style>
+<!-- 离线加载 React 16.12 生产构建（MIT，见 vendor），直接运行真实 client.js。 -->
+<script>
+  window.module = { exports: {} }; window.exports = window.module.exports;
+  window.require = function (name) { return name === 'react' ? window.React : {} };
+</script>
+<script src="vendor/react.production.min.js"></script>
+<script>
+  window.React = window.module.exports;
+  window.module = { exports: {} }; window.exports = window.module.exports;
+</script>
+<script src="vendor/react-dom.production.min.js"></script>
+<script>window.ReactDOM = window.module.exports;</script>
+<script>
+  // 模拟 DSH 模块装载器：执行插件入口并获取注册到 shell.overlay 的组件。
+  window.__registeredPreview = null;
+  window.__ModuleLoader__ = {
+    load(def) {
+      const exp = def.factory(function (name) {
+        if (name === 'react') return window.React;
+        return {};
+      });
+      window.__pluginExports = exp;
+      exp.apply({
+        slots: {
+          inject(name, fn) { if (typeof fn === 'function') fn(); },
+          register(meta, Comp) { window.__registeredPreview = { meta, Comp }; return function () {}; },
+        },
+      });
+    },
+  };
+</script>
+<script src="../client.js"></script>
+</head>
+<body>
+<div id="preview-chrome"></div>
+<div id="root"></div>
+<script>
+  (function () {
+    const q = new URLSearchParams(location.search);
+    const orMode = q.get('or') || '';
+    const providerRoute = q.get('providerRoute') || '';
+    const demo = q.get('demo') || 'normal';
+    const embed = q.get('embed') === '1';
+    const isHost = q.has('host');
+    if (!embed) document.documentElement.classList.add('stage');
+
+    // 卡片外的预览演示条：仅在离线手动打开且带 bar=1 时显示，绝不放进正式组件、也不污染纯卡截图。
+    if (!isHost && q.get('bar') === '1') {
+      const modes = [['normal', '健康谷价'], ['medium', '低额峰价'], ['low', '全面偏低'], ['empty', '耗尽'], ['error', '数据不可用']];
+      const links = modes.map(([m, label]) => {
+        const next = new URLSearchParams(q);
+        next.set('demo', m);
+        return '<a class="' + (demo === m ? 'on' : '') + '" href="?' + next.toString() + '">' + label + '</a>';
+      }).join('');
+      document.getElementById('preview-chrome').innerHTML =
+        '<div class="preview-bar"><strong>演示数据（卡片外预览条）</strong>' + links + '<span>悬停查看详情 · 右键打开菜单</span></div>';
+    }
+
+    // 离线模拟宿主响应，任何模式都不访问本机或外网服务。
+    window.__saves = 0; window.__calls = [];
+    let settings = window.__AgentQuotaInternals.clientDefaultSettings();
+
+    // OpenRouter 费用栏离线场景：不进入官方余额演示，走真实客户端的非官方分支（display-scope → usage → openrouter 状态轮询）。
+    const OR_SESSION = 'session-52aa9174-1496-48f8-bdc1-2d338a37f49a';
+    const orModelOverride = (q.get('orModel') || '').trim();
+    const OR_MODEL = orModelOverride || 'deepseek/deepseek-v4.1-flash-1214';
+    const orNow = Date.now();
+    const orBase = { ok: true, sessionId: OR_SESSION, requestedModel: OR_MODEL, updatedAt: orNow, balanceError: null, provider: null, providerStatus: 'pending', discount: null, discountStatus: 'pending', responseId: 'gen-demo-stepfun' };
+    const orBal = (remaining) => ({ currency: 'USD', remaining, totalCredits: 30, totalUsage: Math.round((30 - remaining) * 1e6) / 1e6, fetchedAt: orNow, stale: false });
+    const OR_SCENARIOS = {
+      stepfun: { ...orBase, balance: orBal(28.41), provider: { name: 'StepFun', model: 'deepseek/deepseek-v4.1-flash-20261214', responseId: 'gen-demo-stepfun', createdAt: null }, providerStatus: 'ok', discount: { ratio: 0.75, percentOff: 75, distinct: [0.75], mixed: false, endpoint: 'StepFun | deepseek/deepseek-v4.1-flash-20261214' }, discountStatus: 'ok' },
+      morph: { ...orBase, balance: orBal(28.41), responseId: 'gen-demo-morph', provider: { name: 'Morph', model: 'deepseek/deepseek-v4.1-flash-20261214', responseId: 'gen-demo-morph', createdAt: null }, providerStatus: 'ok', discount: { ratio: 0, percentOff: 0, distinct: [0], mixed: false, endpoint: 'Morph | deepseek/deepseek-v4.1-flash-20261214' }, discountStatus: 'ok' },
+      mixed: { ...orBase, balance: { ...orBal(28.41), stale: true }, provider: { name: 'Modal', model: 'deepseek/deepseek-v4.1-flash-20261214', responseId: 'gen-demo-modal', createdAt: null }, providerStatus: 'ok', discount: { ratio: 0.5, percentOff: 50, distinct: [0.5], mixed: true, endpoint: 'Modal | deepseek/deepseek-v4.1-flash-20261214' }, discountStatus: 'ok' },
+      pending: { ...orBase, balance: orBal(28.41), providerStatus: 'pending', discountStatus: 'pending', responseId: 'gen-demo-pending' },
+      nokey: { ok: false, error: 'no_key', updatedAt: orNow },
+    };
+    const OR_ROWS = [
+      { sessionId: OR_SESSION, provider: 'openrouter', model: OR_MODEL, inputTokens: 41000, cacheReadTokens: 17800000, cacheWriteTokens: 0, outputTokens: 4500, cost: 0.9, billingStatus: 'priced' },
+      { sessionId: OR_SESSION, provider: 'openrouter', model: OR_MODEL, inputTokens: 52000, cacheReadTokens: 18200000, cacheWriteTokens: 0, outputTokens: 6000, cost: 1.2, billingStatus: 'priced' },
+      { sessionId: OR_SESSION, provider: 'openrouter', model: OR_MODEL, inputTokens: 30456, cacheReadTokens: 17600000, cacheWriteTokens: 0, outputTokens: 4044, cost: 0.99, billingStatus: 'priced' },
+      { sessionId: OR_SESSION, provider: 'deepseek-account', model: 'deepseek/deepseek-v4.1-flash', inputTokens: 999, outputTokens: 1, cost: 88, billingStatus: 'priced' },
+    ];
+    window.fetch = async (url, init) => {
+      if (providerRoute) {
+        const sid = 'session-provider-demo-01';
+        const routeModels = {
+          kimi: 'kimi-k2-thinking',
+          moonshot: 'moonshot-v1-128k',
+          grok: 'grok-3',
+          xai: 'grok-3',
+          qwen: 'qwen-max',
+          dashscope: 'qwen-max',
+          'deepseek-official': 'deepseek-v4-flash',
+        };
+        const provRows = [
+          { sessionId: sid, provider: providerRoute, model: routeModels[providerRoute] || 'demo-model', inputTokens: 12000, cacheReadTokens: 6000, cacheWriteTokens: 0, outputTokens: 2400, cost: 0.42, billingStatus: 'priced' },
+        ];
+        if (url.includes('/api/agent-quota/display-scope')) return { ok: true, json: async () => ({ sessionId: sid, route: { provider: providerRoute, model: routeModels[providerRoute] || 'demo-model', source: 'executing' } }) };
+        if (url.includes('/api/agent-quota/fee/usage?')) return { ok: true, json: async () => ({ sessionId: sid, provider: providerRoute, records: provRows }) };
+        if (url.includes('/api/agent-quota/fee/balance?')) return { ok: true, json: async () => ({ ok: true, available: true, provider: 'deepseek-official', source: 'official-api', totalBalance: 18, currency: 'CNY' }) };
+        if (url.includes('/api/agent-quota/fee/usage-summary?')) return { ok: true, json: async () => ({ range: 'today', totalTokens: 20400, spendCny: 0.42, requestCount: 3, cacheHitRate: 0.5 }) };
+        if (url.endsWith('/snapshot')) {
+          const data = window.__AgentQuotaInternals.buildDemoSnapshot('providers', settings, Date.now());
+          data.demo = undefined;
+          return { ok: true, json: async () => data };
+        }
+        if (url.endsWith('/settings')) {
+          window.__saves++;
+          settings = window.__AgentQuotaInternals.normalizeClientSettings(JSON.parse(init.body).settings);
+          const snapData = window.__AgentQuotaInternals.buildDemoSnapshot('providers', settings, Date.now());
+          snapData.demo = undefined;
+          return { ok: true, json: async () => ({ ok: true, settings, snapshot: snapData }) };
+        }
+      }
+      if (orMode) {
+        if (url.includes('/api/agent-quota/display-scope')) return { ok: true, json: async () => ({ sessionId: OR_SESSION, route: { provider: 'openrouter', model: OR_MODEL, source: 'executing' } }) };
+        if (url.includes('/api/agent-quota/fee/usage?')) return { ok: true, json: async () => ({ sessionId: OR_SESSION, provider: 'openrouter', records: OR_ROWS }) };
+        if (url.includes('/api/agent-quota/openrouter?')) {
+          const baseScenario = OR_SCENARIOS[orMode] || OR_SCENARIOS.stepfun;
+          const scenario = orModelOverride && baseScenario && baseScenario.provider
+            ? { ...baseScenario, requestedModel: OR_MODEL, provider: { ...baseScenario.provider, model: OR_MODEL } }
+            : baseScenario;
+          return { ok: true, json: async () => scenario };
+        }
+        if (url.endsWith('/snapshot')) return { ok: true, json: async () => window.__AgentQuotaInternals.buildDemoSnapshot('normal', settings, Date.now()) };
+      }
+      if (q.has('fixture')) {
+        if (url.includes('/api/agent-quota/fee/balance?')) return { ok: true, json: async () => ({ ok: true, available: true, provider: 'deepseek-official', source: 'official-api', totalBalance: 42.19, currency: 'USD' }) };
+        if (url.includes('/api/agent-quota/fee/usage-summary?')) return { ok: true, json: async () => ({ range: 'today', totalTokens: 4321, spendCny: 1.25, requestCount: 18, cacheHitRate: 0.64 }) };
+        if (url.endsWith('/refresh') || url.endsWith('/snapshot')) {
+          if (init && init.method === 'POST') {
+            window.__calls.push(JSON.parse(init.body));
+            await new Promise((resolve) => setTimeout(resolve, 320));
+          }
+          const data = window.__AgentQuotaInternals.buildDemoSnapshot('normal', settings, Date.now());
+          data.channels[2].state = 'loading';
+          return { ok: true, json: async () => data };
+        }
+      }
+      if (url.endsWith('/settings')) {
+        window.__saves++;
+        settings = JSON.parse(init.body).settings;
+        return { ok: true, json: async () => ({ settings }) };
+      }
+      if (url.endsWith('/snapshot')) return { ok: true, json: async () => ({ settings, channels: [] }) };
+      return { ok: false, status: 404 };
+    };
+
+    const preview = { demoTools: true, demoMode: (orMode || providerRoute) ? '' : demo, settingsOpen: q.get('settings') === '1', collapsed: q.get('collapsed') === '1' };
+    if (q.has('layout')) preview.layout = q.get('layout');
+    if (q.has('x') && q.has('y')) preview.position = { left: Number(q.get('x')), top: Number(q.get('y')) };
+    const hostProps = {};
+    if (orMode) hostProps.useSessions = (selector) => selector({ current: OR_SESSION, byId: { [OR_SESSION]: { id: OR_SESSION, retainedBy: { mainView: 1 } } } });
+    if (providerRoute) hostProps.useSessions = (selector) => selector({ current: 'session-provider-demo-01', byId: { 'session-provider-demo-01': { id: 'session-provider-demo-01', retainedBy: { mainView: 1 } } } });
+    if (q.has('clock')) {
+      const ts = Date.parse(q.get('clock'));
+      if (Number.isFinite(ts)) hostProps.preview = { clockMs: ts };
+    }
+    if (isHost && q.has('layout')) hostProps.preview = { ...(hostProps.preview || {}), layout: q.get('layout') };
+    const reg = window.__registeredPreview;
+    if (!reg || !reg.Comp) throw new Error('插件没有注册到 shell.overlay');
+    ReactDOM.render(React.createElement(reg.Comp, isHost ? hostProps : { preview }), document.getElementById('root'));
+    window.__previewReady = true;
+  })();
+</script>
+</body>
+</html>

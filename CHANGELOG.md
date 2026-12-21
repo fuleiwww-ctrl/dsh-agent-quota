@@ -1,0 +1,61 @@
+# Changelog
+
+## 0.15.3 (2026-12-21)
+
+- **公开发布清理**：移除源码中的本机绝对路径（Codex 的 Node 可执行文件改由 `DSH_NODE_PATH`、npm 全局目录、`PATH` 与标准安装目录通用解析；测试/预览临时目录统一用 `os.tmpdir()`；原始素材双联图改由 `--sheet` 显式提供；署名文档移除本地副本路径）。功能逻辑、素材像素与供应商识别规则不变。
+- 补全 npm/GitHub 发布元数据：`author`、`repository`、`homepage`、`bugs` 指向 `fuleiwww-ctrl/dsh-agent-quota`。
+
+## 0.15.2 (2026-12-21)
+
+- **底部图标按实际模型厂商选健康档**：OpenRouter 等聚合渠道优先用实际回复的 `or.provider.model`（尚无实际记录时用当前路由模型）解析厂商；直连渠道按路由模型/供应商解析。DeepSeek 模型固定显示 `ai-quota-24-v3` 的 `deepseek.healthy` 小鲸鱼，不再按峰价/谷价换表情图（峰谷仍保留为文字价格徽章）；Kimi → `kimi.healthy`、Grok → `grok.healthy`、千问 → `qwen.healthy`；Claude / Google Gemini（Antigravity）/ GLM / OpenAI GPT（Codex 龙娘）→ `art-v8` 对应角色 `healthy`；未收录的模型家族（如 Meta Llama）回退插件自己的健康小鲸鱼。底部图标不再按上方余额档灰显或换脸；顶部额度环保持原有六档状态动态。
+- OpenRouter 悬停详情新增「实际模型」及实际/当前路由模型不一致说明；旧峰谷三态素材与助手函数保留兼容但不再是底部默认展示。`deepseekFooterArt` 的默认选项文案改为「健康小鲸鱼（默认）」，可选六档模式仍保留。
+- 验证补充：模型 slug→厂商解析、八家健康图逐字节对应、未知模型回退、OpenRouter 实际模型优先、直连路由与官方 DeepSeek 固定健康档。
+
+## 0.15.1 (2026-12-21)
+
+运行时四家角色头像替换为用户提供的 **`DSH-Quota-v8.zip`**：
+
+- **更新 16 张、沿用 8 张**：Codex（重绘 `calm / strained / exhausted`，保留 `healthy / critical / depleted`）、Antigravity Gemini（重绘 `healthy / calm / exhausted / critical / depleted`，保留 `strained`）、Claude（重绘 `healthy / strained / exhausted / critical`，保留 `calm / depleted`）、GLM（重绘 `healthy / calm / exhausted / critical`，保留 `strained / depleted`）。逐张关系与 SHA-256 记录在 `assets/art-v8/manifest.json`。
+- **原稿归档与归一化**：24 张 512×512 RGBA PNG 逐字节保存于 `assets/art-v8/source/`，`tools/build_chibi_v8_assets.py` 按既有口径输出 256×256 透明 WebP 到 `assets/art-v8/<角色>/<档位>.webp`；只做等比归一化，不重绘、不改色。
+- **运行时替换**：`tools/embed_chibi_assets.mjs` 的 `CHIBI_ART` 改读 `art-v8` 并更新 `client.js`；`docs/preview.svg` 同步换成 v8 对应图；`assets/art-v7` 保持原样作为历史归档。
+- **不受影响**：Kimi / Grok / 千问 / DeepSeek 的 `PROVIDER_CHIBI_ART`（`ai-quota-24-v3`，24 枚）逐字节保留；底部 DeepSeek 峰谷小鲸鱼与中性回退（3 枚）保持原字节；供应商识别、额度/费用逻辑与 API 均未改动。
+- **验证**：`node test/assets.test.mjs` 核验 v8 原稿/输出/内嵌字节与 16+8 归档关系；`npm test`、`node preview/run-preview.mjs` 全套回归通过。
+
+## 0.15.0 (2026-12-21)
+
+新增四家供应商自动识别与运行时六档角色头像集成（Kimi / Grok / 千问 / DeepSeek）：
+
+- **内嵌 `ai-quota-24-v3` 四家六档透明 WebP（24 枚）**：`tools/embed_chibi_assets.mjs` 新增独立生成段 `PROVIDER_CHIBI_ART`，将用户提供的 `kimi / grok / qwen / deepseek × full / healthy / normal / strained / critical / depleted` 24 枚 256px 透明 WebP 内嵌至 `client.js`；原稿逐字节保留于 `assets/candidates/ai-quota-24-v3/source/`；既有 `art-v7`（24 枚）与底部 DeepSeek 峰谷小鲸鱼（3 枚）保持逐字节不变。
+- **统一六档保序映射与严格防串角色**：新增 `lib/providerIdentity.js`，统一前后端 `providerId → character` 映射（覆盖 `kimi`/`moonshot`/`kimi-code`、`xai`/`grok`、`qwen`/`dashscope`/`通义`/`千问`、`deepseek`/`deepseek-official`/`deepseek-account` 及既有四家）；未知或第三方聚合商（如 OpenRouter）严格返回 `null` 并渲染中性品牌徽标，绝不把某家角色图套给另一家。
+- **宿主凭据自动发现与四家只读适配器**：新增 `lib/providerDiscovery.js` 与 `lib/adapters/{kimi,grok,qwen,deepseek}.js`：
+  - **Kimi**：支持 Kimi Code 官方订阅百分比窗口（`GET https://api.kimi.com/coding/v1/usages`）与 Moonshot 官方余额（`GET https://api.moonshot.cn/v1/users/me/balance`）；
+  - **Grok / xAI**：支持官方 Management API 预付余额（`XAI_MANAGEMENT_API_KEY` + `XAI_TEAM_ID`）与标准 API Key（先试 `/v1/billing/credits`，无账单权限时诚实降级为 `/v1/models` 连通性检查）；
+  - **通义千问（百炼）**：核实官方推理 API Key 未提供公开余额/额度接口，通过只读 `/compatible-mode/v1/models` 诚实展示连通性与模型概况，不伪造百分比或金额；
+  - **DeepSeek**：复用自有 `deepseekBilling` 余额服务（15s 缓存与单飞），支持独立余额槽位大肥鱼六档展示，底部栏默认保留峰谷小鲸鱼并支持在设置切换为大肥鱼六档。
+- **纯金额与连通性诚实边界**：余额是金额不是百分比，不默认硬编码人民币/美元阈值；余额 ≤ 0 判 `depleted`，余额 > 0 且未配预算时仅展示真实金额；用户可在设置抽屉为余额型供应商配置可选「个人参考预算」启用六档水位（浮层显式标注非官方百分比）。
+- **测试与无头预览扩充**：新增 `test/providers.test.mjs`，扩展 `test/assets.test.mjs` 与 `preview/run-preview.mjs` 真实无头浏览器端到端实测全部新角色换槽、悬停与会话路由头像切换。
+
+## 0.14.0 (2026-12-21)
+
+完全独立可发布改造版（Standalone Marketplace Release）：
+
+- **移除第三方费用插件依赖**：新增 `lib/deepseekBilling.js`，原生提供 DeepSeek 官方余额查询（支持 `deepseek-official` 官方 API `/user/balance` 与 `deepseek-account` 宿主原生登录态余额）、实时 `session/event` 本地用量账本（`~/.dsh/agent-quota/usage.jsonl`）、今日/历史汇总与当前会话用量明细。
+- **明确统计起始与估算口径**：自有账本自 0.14.0 首次运行起实时记录，不回填历史或 `dsh-damage-pulse` 旧账本（首次安装/切换当天仅统计启用后的调用）；今日/会话费用均基于公开单价与峰谷规则估算（第三方未配价显示 `unpriced`），实际扣费以官方账单为准，并在费用详情浮层、设置抽屉、README 与 locale 描述中明确呈现。
+- **新增三条自有同源鉴权路由**：
+  - `GET /api/agent-quota/fee/balance`
+  - `GET /api/agent-quota/fee/usage-summary`
+  - `GET /api/agent-quota/fee/usage`
+- **前端彻底切换**：`client.js` 与离线预览 `preview/harness.html` 全面改用 `/api/agent-quota/fee/*`，不再请求 `/api/token-monitor/*`，无需安装 `dsh-damage-pulse` 或 `dsh-pet`。
+- **共存友好（默认不隐藏其他插件 DOM）**：隐藏 `dsh-damage-pulse` 悬浮条开关默认改为**关闭**，并在「显示设置 → 与其他插件共存」与右键菜单中提供明确可选开关。
+- **完善市场发布资产**：
+  - `package.json` 去除 `private`，补齐 `engines.dsh`、`engines.node`、`keywords`、`license`、可选 `peerDependencies` 与精简的发布 `files` 白名单；
+  - 更新 `locale/en.json`（sentence case 标题）与 `locale/zh.json` 完整透明说明及 `meta.detail`；
+  - 规范化 `icon.svg` 为透明底 `36×36` 矢量图标，新增符合 `dsh-doc` 规范的 `docs/DETAIL.md`、`docs/DETAIL.zh.md` 与 `640×300` 自包含无文字 `docs/preview.svg`；
+  - 补齐 `LICENSE`（含 MIT 原插件参考署名）与本 `CHANGELOG.md`。
+- **扩展自动化测试**：新增 `test/deepseekBilling.test.mjs` 与 `test/packaging.test.mjs`，覆盖自有计费与余额接口、凭据脱敏、无外部插件路径、默认不隐藏 DOM 及打包规范校验。
+
+## 0.13.0
+
+- 四家角色升级为 `assets/art-v7` 六档透明 WebP 头像（`healthy / calm / strained / exhausted / critical / depleted`），Codex 六档重绘。
+- 告警阈值与六档头像表情完全解耦；保留 DeepSeek 峰价/谷价/中性三态小鲸鱼。
+- 适配 DSH `0.3.0-rc.3` `webServer` `peer` 鉴权与 HMR 重载事务隔离。
