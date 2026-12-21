@@ -4,6 +4,7 @@ import { createEngine, ALL_CHANNELS, STATE_LABEL } from './lib/engine.js'
 import { discoverProviderIdentities } from './lib/providerDiscovery.js'
 import { createDefaultModelScheduler } from './lib/defaultModelScheduler.js'
 import { createDisplayScopeTracker } from './lib/feeRoutes.js'
+import { createActiveRouteTracker } from './lib/activeRoute.js'
 import { createGenerationTracker, createOpenRouterService, isValidSessionId, isValidModelSlug } from './lib/openrouter.js'
 import {
   createDeepSeekBalanceService,
@@ -86,12 +87,23 @@ export function apply(ctx, config = {}) {
     : () => discoverProviderIdentities(ctx, {
         getDeepSeekAccountService: () => boundDeepSeekAccount || (typeof ctx.get === 'function' ? ctx.get('deepseekAccount') : null),
       })
+  const routeTracker = config?.activeRouteTracker || createActiveRouteTracker({ now: config?.now })
+  const readActiveRoute = (channel) => {
+    try {
+      const service = boundDefaultModel || (typeof ctx.get === 'function' ? ctx.get('agentDefaultModel') : null)
+      const selection = typeof service?.currentSelection === 'function' ? service.currentSelection() : null
+      if (selection) routeTracker.noteDefault(selection)
+    } catch { /* 默认路由服务暂不可用时沿用最近一次实际调用 */ }
+    return routeTracker.resolve(channel)
+  }
   const engine = createEngine({
     dataDir: config?.dataDir,
     settings: initialSettings,
     now: config?.now,
     discoverProviders,
     balanceService,
+    getRouteHint: typeof config?.getRouteHint === 'function' ? config.getRouteHint : readActiveRoute,
+    ...(Number.isFinite(config?.routePollMs) ? { routePollMs: config.routePollMs } : {}),
     ...(config?.adapters ? { adapters: config.adapters } : {}),
     ...(config?.fetchImpl ? { fetchImpl: config.fetchImpl } : {}),
     ...(config?.allowHttpForTest ? { allowHttpForTest: true } : {}),
@@ -202,7 +214,10 @@ export function apply(ctx, config = {}) {
       if (typeof off === 'function') offs.push(off)
     }
     if (typeof ctx.on === 'function') {
-      on('agent/assistant-stream', (event) => scopeTracker.onAssistantStream(event))
+      on('agent/assistant-stream', (event) => {
+        scopeTracker.onAssistantStream(event)
+        if (routeTracker.onAssistantStream(event)) engine.syncRouteHints()
+      })
       on('agent/status', (event) => scopeTracker.onAgentStatus(event))
       on('session/event', (session, event) => {
         generationTracker.onSessionEvent(session, event)
@@ -219,7 +234,7 @@ export function apply(ctx, config = {}) {
     }
     return () => {
       for (const off of offs.splice(0)) { try { off() } catch { /* ignore */ } }
-      scopeTracker.clear(); generationTracker.clear()
+      scopeTracker.clear(); generationTracker.clear(); routeTracker.clear?.()
     }
   }, 'agent-quota: display scope & usage ledger')
 

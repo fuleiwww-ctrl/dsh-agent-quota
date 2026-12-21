@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.1 (2026-12-21)
+
+- **同一厂商切换计费接入时立即跟随**：实时读取 DSH 默认模型选择与真正发起的模型调用所用的 provider，区分 GLM 资源包（`bigmodel`）与编程订阅（`bigmodel-coding`）、Kimi/Moonshot 与 DeepSeek 账号/官方 API；只换同厂另一接入时也立即生效，不再被“上次默认 provider”挡住。
+- **切过去就按新接入重新查，不拿旧账单冒充**：旧接入的缓存与额度环立即清空，不等待常规 300 秒周期，也不等待 30 秒总轮询；在途的旧接入响应即使晚到也作废并自动重查新接入。当前接入失败或归零时保留真实状态，不从另一条线路借余额兜底。
+- **区分默认选择与实际生效路由**：首次默认选择只建立基线，不覆盖已经发生的真实调用；默认模型在同一 provider 下明确改选也生效；默认先为聚合商再切回直连同样生效；非起始流事件不会误切换。
+- **按真实 provider 取凭据**：从宿主已配置路由解析 GLM 两条产品线的独立凭据，只在服务端交给对应适配器；前端快照与缓存不包含密钥。
+- 新增 `test/activeRoute.test.mjs` 独立回归并纳入 `npm test`：覆盖默认路由/真实调用、无缓存与失败态切换、在途请求竞态、清空路由、GLM/Kimi/DeepSeek 按接入严格取数及凭据不泄露。
+
 ## 0.16.0 (2026-12-21)
 
 - **GLM 接入 Coding Plan 订阅且自动按产品路由**：旧版只查 `BIGMODEL_API_KEY` 的 Token 资源包接口，接上 `bigmodel-coding`（Lite 订阅）后仍显示已耗尽的旧包。现在优先读取独立凭据 `BIGMODEL_CODING_API_KEY`（兼容 `ZAI_CODING_CN_API_KEY` / `GLM_CODING_API_KEY`）并请求独立官方配额接口 `GET https://open.bigmodel.cn/api/monitor/usage/quota/limit`；解析 `data.level` 与 `data.limits[]` 的 `CREDIT_LIMIT` / `TOKENS_LIMIT`：unit=3 为 5 小时窗口、unit=6 为周窗口，分别显示 Credits/Token 余量、百分比、重置时间，双弧渲染沿用通用多环逻辑。
