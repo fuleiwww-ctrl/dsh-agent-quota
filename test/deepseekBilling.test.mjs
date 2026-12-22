@@ -12,6 +12,7 @@ import {
   parseHostAccountBalance,
   parseOfficialBalanceResponse,
   priceUsageRecord,
+  summarizeUsageBySession,
 } from '../lib/deepseekBilling.js'
 
 const tmpBase = os.tmpdir()
@@ -453,6 +454,128 @@ test('宿主集成：无 dsh-damage-pulse/dsh-pet 时三条自有计费路由鉴
     assert.equal(orUsageRes.body.records.length, 1)
     assert.equal(orUsageRes.body.records[0].billingStatus, 'unpriced')
     assert.equal(orUsageRes.body.records[0].inputTokens, 50_000)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('内置非官方价：迁移自旧插件的 OpenRouter 固定价精确复算老账本样例', () => {
+  const r = priceUsageRecord({
+    provider: 'openrouter', model: 'deepseek/deepseek-v4.1-flash-1214', timestamp: 1797900000000,
+    inputTokens: 61973, outputTokens: 160, cacheReadTokens: 0, cacheWriteTokens: 0,
+  })
+  assert.equal(r.billingStatus, 'priced')
+  assert.equal(r.currency, 'CNY')
+  assert.equal(r.cost, 0.041983)
+  assert.equal(r.billingRuleVersion, 'builtin:openrouter-fixed-v1')
+  const full = priceUsageRecord({
+    provider: 'openrouter', model: 'deepseek/deepseek-v4.1-flash-1214', timestamp: 1797900000000,
+    inputTokens: 1_000_000, outputTokens: 1_000_000, cacheReadTokens: 1_000_000, cacheWriteTokens: 0,
+  })
+  assert.equal(full.costInput, 0.67051)
+  assert.equal(full.costCacheRead, 0.016763)
+  assert.equal(full.costOutput, 2.68204)
+})
+
+test('内置规则只认已登记的渠道与精确模型 slug，相似名字和未知第三方仍为 unpriced', () => {
+  for (const [provider, model] of [
+    ['openrouter', 'deepseek/deepseek-v4.1-flash'],
+    ['openrouter', 'deepseek/deepseek-v4.1-flash-1214:free'],
+    ['openrouter', 'nvidia/nemotron-3.5-lightning:free'],
+    ['bigmodel-coding', 'glm-5.4'],
+  ]) {
+    const r = priceUsageRecord({ provider, model, timestamp: 1797900000000, inputTokens: 1000, outputTokens: 100, cacheReadTokens: 0, cacheWriteTokens: 0 })
+    assert.equal(r.billingStatus, 'unpriced', `${provider}/${model} 不应被套价`)
+    assert.equal(r.cost, 0)
+  }
+})
+
+test('显式自定义价优先于内置价，支持币种与缓存价覆盖', () => {
+  const r = priceUsageRecord({
+    provider: 'openrouter', model: 'deepseek/deepseek-v4.1-flash-1214', timestamp: 1797900000000,
+    inputTokens: 1_000_000, outputTokens: 1_000_000, cacheReadTokens: 1_000_000, cacheWriteTokens: 0,
+  }, { customPricing: { openrouter: { 'deepseek/deepseek-v4.1-flash-1214': { input: 1, cacheHit: 0.5, output: 2, currency: 'USD' } } } })
+  assert.equal(r.billingStatus, 'priced')
+  assert.equal(r.billingRuleVersion, 'custom')
+  assert.equal(r.currency, 'USD')
+  assert.equal(r.cost, 3.5)
+})
+
+test('其他渠道的自定义价不会屏蔽内置 OpenRouter 规则', () => {
+  const r = priceUsageRecord({
+    provider: 'openrouter', model: 'deepseek/deepseek-v4.1-flash-1214', timestamp: 1797900000000,
+    inputTokens: 1_000_000, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0,
+  }, { customPricing: { someother: { '*': { input: 9, output: 9 } } } })
+  assert.equal(r.billingStatus, 'priced')
+  assert.equal(r.cost, 0.67051)
+  assert.equal(r.billingRuleVersion, 'builtin:openrouter-fixed-v1')
+})
+
+test('账本加载时自动重算旧的未计价记录：OpenRouter 变为已计价，未知渠道仍保留未计价', () => {
+  const dir = makeTempDir('aq-reprice-')
+  try {
+    const oldRow = {
+      sessionId: 'sess-reprice', timestamp: 1797900000000, provider: 'openrouter', model: 'deepseek/deepseek-v4.1-flash-1214',
+      inputTokens: 61973, outputTokens: 160, cacheReadTokens: 0, cacheWriteTokens: 0, reasoningTokens: 0,
+      cost: 0, costInput: 0, costOutput: 0, costCache: 0, costCacheRead: 0, costCacheWrite: 0, peak: false, currency: 'CNY', billingStatus: 'unpriced',
+    }
+    const unknownRow = { ...oldRow, provider: 'bigmodel-coding', model: 'glm-5.4' }
+    fs.writeFileSync(path.join(dir, 'usage.jsonl'), JSON.stringify(oldRow) + '\n' + JSON.stringify(unknownRow) + '\n', 'utf8')
+    const ledger = createUsageLedger({ dataDir: dir })
+    const rows = ledger.history()
+    const or = rows.find((r) => r.provider === 'openrouter')
+    const unknown = rows.find((r) => r.provider === 'bigmodel-coding')
+    assert.equal(or.billingStatus, 'priced')
+    assert.equal(or.cost, 0.041983)
+    assert.equal(or.billingRuleVersion, 'builtin:openrouter-fixed-v1')
+    assert.equal(unknown.billingStatus, 'unpriced')
+    assert.equal(unknown.cost, 0)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('按会话汇总：只加已计价金额、未计价不入账、多币种不混加、session 前缀归一', () => {
+  const base = { timestamp: 1797900000000, inputTokens: 100, outputTokens: 20, cacheReadTokens: 30, cacheWriteTokens: 0 }
+  const rows = [
+    { ...base, sessionId: 'session-aaa', provider: 'openrouter', model: 'm', cost: 0.1, currency: 'CNY', billingStatus: 'priced' },
+    { ...base, sessionId: 'aaa', provider: 'deepseek-account', model: 'deepseek-flash', cost: 0.2, currency: 'CNY', billingStatus: 'priced', timestamp: 1797900005000 },
+    { ...base, sessionId: 'session-aaa', provider: 'bigmodel', model: 'glm-5.3', cost: 0, billingStatus: 'unpriced' },
+    { ...base, sessionId: 'bbb', provider: 'openrouter', model: 'x', cost: 1, currency: 'USD', billingStatus: 'priced' },
+    { ...base, sessionId: 'bbb', provider: 'deepseek-account', model: 'deepseek-flash', cost: 2, currency: 'CNY', billingStatus: 'priced' },
+  ]
+  const list = summarizeUsageBySession(rows)
+  const a = list.find((s) => s.id === 'aaa')
+  const b = list.find((s) => s.id === 'bbb')
+  assert.ok(a && b)
+  assert.equal(a.cost, 0.3)
+  assert.equal(a.currency, 'CNY')
+  assert.equal(a.mixedCurrency, false)
+  assert.equal(a.pricedCalls, 2)
+  assert.equal(a.unpricedCalls, 1)
+  assert.equal(a.calls, 3)
+  assert.equal(a.totalTokens, 3 * 150)
+  assert.equal(a.lastActivity, 1797900005000)
+  assert.equal(b.mixedCurrency, true)
+  assert.equal(b.cost, null)
+  assert.equal(b.currency, null)
+})
+
+test('账本 sessionSummaries 返回自动重算后的会话金额与计价条数', () => {
+  const dir = makeTempDir('aq-session-summary-')
+  try {
+    const row = {
+      sessionId: 'session-abc', timestamp: 1797900000000, provider: 'openrouter', model: 'deepseek/deepseek-v4.1-flash-1214',
+      inputTokens: 61973, outputTokens: 160, cacheReadTokens: 0, cacheWriteTokens: 0, reasoningTokens: 0,
+      cost: 0, peak: false, currency: 'CNY', billingStatus: 'unpriced',
+    }
+    fs.writeFileSync(path.join(dir, 'usage.jsonl'), JSON.stringify(row) + '\n', 'utf8')
+    const list = createUsageLedger({ dataDir: dir }).sessionSummaries()
+    assert.equal(list.length, 1)
+    assert.equal(list[0].id, 'abc')
+    assert.equal(list[0].cost, 0.041983)
+    assert.equal(list[0].pricedCalls, 1)
+    assert.equal(list[0].unpricedCalls, 0)
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }

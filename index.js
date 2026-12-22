@@ -6,6 +6,8 @@ import { createDefaultModelScheduler } from './lib/defaultModelScheduler.js'
 import { createDisplayScopeTracker } from './lib/feeRoutes.js'
 import { createActiveRouteTracker } from './lib/activeRoute.js'
 import { createGenerationTracker, createOpenRouterService, isValidSessionId, isValidModelSlug } from './lib/openrouter.js'
+import { createLegacyHistoryReader, mergeSessionSummaries } from './lib/legacyHistory.js'
+import { createCostLedger, COST_BREAKDOWN_KEYS, VALID_COST_RANGES } from './lib/costLedger.js'
 import {
   createDeepSeekBalanceService,
   createUsageLedger,
@@ -119,6 +121,14 @@ export function apply(ctx, config = {}) {
     getCustomPricing: () => config?.customPricing || null,
     logger: ctx?.logger || null,
   })
+  const legacyHistory = config?.legacyHistory || createLegacyHistoryReader(engine.dataDir)
+  const costLedger = config?.costLedger || createCostLedger({
+    live: usageLedger,
+    dataDir: engine.dataDir,
+    now: config?.now,
+    getSchedule: () => engine.settings.defaultModelSchedule,
+    logger: ctx?.logger || null,
+  })
 
   // 给调度插件提供只读共用快照：同一份缓存、同一套新鲜度规则，不另开采集或刷新通道。
   if (typeof ctx?.provide === 'function') {
@@ -222,6 +232,7 @@ export function apply(ctx, config = {}) {
       on('session/event', (session, event) => {
         generationTracker.onSessionEvent(session, event)
         usageLedger.onSessionEvent(session, event)
+        costLedger.touch()
       })
       on('credentials/record-updated', () => { balanceService.invalidateAll?.(); engine.invalidateExtras?.() })
       // 会话被销毁/移出存储时，同时丢掉它的执行路由和最近一次生成记录，不让内存表随使用无限增长。
@@ -309,7 +320,7 @@ export function apply(ctx, config = {}) {
       } catch { range = 'today' }
       if (!VALID_USAGE_RANGES.includes(range)) { sendJson(res, 400, { error: 'invalid_range' }); return }
       if (provider !== null && !isValidProviderId(provider)) { sendJson(res, 400, { error: 'invalid_provider' }); return }
-      const summary = usageLedger.summarize({ range, provider })
+      const summary = costLedger.summarize({ range, provider })
       sendJson(res, 200, summary)
     }), 'fee-usage-summary')
 
@@ -324,9 +335,92 @@ export function apply(ctx, config = {}) {
       if (!sid) { sendJson(res, 400, { error: 'session_required' }); return }
       if (!isValidSessionId(sid)) { sendJson(res, 400, { error: 'bad_session' }); return }
       if (provider !== null && !isValidProviderId(provider)) { sendJson(res, 400, { error: 'invalid_provider' }); return }
-      const records = usageLedger.listBySession(sid, { provider })
+      const records = costLedger.listBySession(sid, { provider })
       sendJson(res, 200, { sessionId: sid, provider, records })
     }), 'fee-usage')
+
+    // 统一查询：新旧账本合并后的区间汇总、维度分组与分页明细，全部只读。
+    const readCostFilter = (params) => {
+      const out = {}
+      const range = params.get('range')
+      if (range) {
+        if (!VALID_COST_RANGES.includes(range)) return { error: 'invalid_range' }
+        out.range = range
+      }
+      for (const key of ['provider', 'model', 'sessionId', 'origin', 'status']) {
+        const value = params.get(key)
+        if (value) out[key] = value
+      }
+      const dateRe = /^\d{4}-\d{2}-\d{2}$/
+      for (const key of ['from', 'to']) {
+        const value = params.get(key)
+        if (value) {
+          if (!dateRe.test(value)) return { error: 'invalid_' + key }
+          out[key] = value
+        }
+      }
+      if (out.origin && !['live', 'legacy'].includes(out.origin)) return { error: 'invalid_origin' }
+      if (out.status && !['priced', 'unpriced', 'disabled'].includes(out.status)) return { error: 'invalid_status' }
+      if (out.provider && out.provider.length > 96) return { error: 'invalid_provider' }
+      if (out.model && out.model.length > 200) return { error: 'invalid_model' }
+      if (out.sessionId && !isValidSessionId(out.sessionId)) return { error: 'invalid_session' }
+      return out
+    }
+
+    register('/api/agent-quota/fee/statistics', guard(async (req, res) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') { sendJson(res, 405, { error: 'method_not_allowed' }); return }
+      let filter
+      try { filter = readCostFilter(new URL(req.url ?? '/', 'http://localhost').searchParams) } catch { filter = { error: 'bad_query' } }
+      if (filter.error) { sendJson(res, 400, { error: filter.error }); return }
+      const opts = { range: 'today', ...filter }
+      sendJson(res, 200, {
+        generatedAt: Date.now(), filter: opts,
+        summary: costLedger.summarize(opts), unpricedInventory: costLedger.unpricedInventory(), provenance: costLedger.provenance(),
+      })
+    }), 'fee-statistics')
+
+    register('/api/agent-quota/fee/breakdown', guard(async (req, res) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') { sendJson(res, 405, { error: 'method_not_allowed' }); return }
+      let filter, by
+      try {
+        const params = new URL(req.url ?? '/', 'http://localhost').searchParams
+        by = params.get('by') || 'model'
+        filter = readCostFilter(params)
+      } catch { filter = { error: 'bad_query' } }
+      if (filter.error) { sendJson(res, 400, { error: filter.error }); return }
+      if (!COST_BREAKDOWN_KEYS.includes(by)) { sendJson(res, 400, { error: 'invalid_by' }); return }
+      const result = costLedger.breakdown({ range: 'today', ...filter }, by)
+      if (!result) { sendJson(res, 400, { error: 'invalid_query' }); return }
+      sendJson(res, 200, result)
+    }), 'fee-breakdown')
+
+    register('/api/agent-quota/fee/records', guard(async (req, res) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') { sendJson(res, 405, { error: 'method_not_allowed' }); return }
+      let filter, limit, offset, order
+      try {
+        const params = new URL(req.url ?? '/', 'http://localhost').searchParams
+        filter = readCostFilter(params)
+        limit = params.get('limit') ?? undefined
+        offset = params.get('offset') ?? undefined
+        order = params.get('order') || 'desc'
+      } catch { filter = { error: 'bad_query' } }
+      if (filter.error) { sendJson(res, 400, { error: filter.error }); return }
+      if (!['asc', 'desc'].includes(order)) { sendJson(res, 400, { error: 'invalid_order' }); return }
+      const result = costLedger.records({ range: 'today', ...filter }, { limit, offset, order })
+      if (!result) { sendJson(res, 400, { error: 'invalid_query' }); return }
+      sendJson(res, 200, result)
+    }), 'fee-records')
+
+    register('/api/agent-quota/fee/session-costs', guard(async (req, res) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') { sendJson(res, 405, { error: 'method_not_allowed' }); return }
+      const live = usageLedger.sessionSummaries()
+      const legacy = legacyHistory.getSessions()
+      const sessions = mergeSessionSummaries(live, legacy)
+      sendJson(res, 200, {
+        generatedAt: Date.now(), source: legacy.length ? 'agent-quota-ledger+legacy-history' : 'agent-quota-ledger',
+        currency: 'CNY', sessions, sources: { liveRecords: usageLedger.size, legacy: legacyHistory.getStatus() },
+      })
+    }), 'fee-session-costs')
 
     register('/api/agent-quota/snapshot', guard(async (req, res) => {
       if (req.method !== 'GET' && req.method !== 'HEAD') { sendJson(res, 405, { error: 'method_not_allowed' }); return }

@@ -143,19 +143,22 @@ test('产品诚实性说明：界面浮层/设置、README、locale 与 CHANGELO
   const en = JSON.parse(fs.readFileSync(path.join(root, 'locale', 'en.json'), 'utf8'))
   const zh = JSON.parse(fs.readFileSync(path.join(root, 'locale', 'zh.json'), 'utf8'))
 
-  // 界面 tooltip + 设置抽屉必须可见：不回填历史/其他插件账本 + 按公开单价估算、以官方账单为准
-  assert.match(clientSrc, /自首次运行起实时统计，不回填历史或其他插件账本/)
+  // 界面 tooltip + 设置抽屉必须可见：实时账本不静默回填；历史只经显式只读迁移合并；费用为估算、以官方账单为准
+  assert.match(clientSrc, /自首次运行起实时统计，不会静默回填历史或其他插件账本/)
+  assert.match(clientSrc, /仅在手动运行只读迁移工具后按事件去重合并/)
   assert.match(clientSrc, /实际扣费以官方账单为准/)
   assert.match(clientSrc, /今日费用（估算）/)
-  assert.match(clientSrc, /自本插件 0\.14\.0 首次运行起实时记录，不回填历史或其他插件账本/)
+  assert.match(clientSrc, /自本插件 0\.14\.0 首次运行起实时记录，不会静默回填历史或其他插件账本/)
+  assert.match(clientSrc, /仅在手动运行只读迁移工具后按事件去重并入统计/)
 
   // 文档与双语元数据同步说明
-  assert.match(readme, /不会回填/)
+  assert.match(readme, /不会静默回填/)
+  assert.match(readme, /只读增量迁移/)
   assert.match(readme, /实际扣费以官方账单为准/)
-  assert.match(changelog, /不回填历史/)
+  assert.match(changelog, /不会静默回填/)
   assert.match(changelog, /实际扣费以官方账单为准/)
-  assert.match(zh.meta.description, /不回填历史或其他插件账本/)
+  assert.match(zh.meta.description, /不会静默回填历史或其他插件账本/)
   assert.match(zh.meta.description, /实际扣费以官方账单为准/)
-  assert.match(en.meta.description, /does not backfill historical/i)
+  assert.match(en.meta.description, /never silently backfills historical/i)
   assert.match(en.meta.description, /official billing statements/i)
 })

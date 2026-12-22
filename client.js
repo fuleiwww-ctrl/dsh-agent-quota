@@ -1682,7 +1682,7 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
             }, h('svg', { width: 10, height: 10, viewBox: '0 0 10 10' }, h('path', { d: 'M1.6 5.2 L4 7.4 L8.4 2.6', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }))),
             h('span', { className: 'aq-nm', style: { fontSize: '11px' } }, '隐藏 dsh-damage-pulse 悬浮余额条（默认关闭，共存时按需开启）')
           ),
-          h('div', { className: 'aq-hint' }, '本地用量账本（~/.dsh/agent-quota/usage.jsonl）自本插件 0.14.0 首次运行起实时记录，不回填历史或其他插件账本；今日/会话费用按公开单价与峰谷规则估算（未配价第三方渠道记为未计价），实际扣费以官方账单为准。')
+        h('div', { className: 'aq-hint' }, '本地实时用量账本（~/.dsh/agent-quota/usage.jsonl）自本插件 0.14.0 首次运行起实时记录，不会静默回填历史或其他插件账本；历史旧账本仅在手动运行只读迁移工具后按事件去重并入统计。今日/会话费用按公开单价与峰谷规则估算（未配价第三方渠道记为未计价），实际扣费以官方账单为准。')
         ),
         onDemoChange && h('div', { className: 'aq-sec' }, '界面预览（演示数据，不当作真实额度）'),
         onDemoChange && h('div', { className: 'aq-chips' },
@@ -1859,7 +1859,7 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
               h('div', { className: 'aq-tip-line' }, h('span', { className: 'aq-tip-k' }, '今日费用（估算）'), h('span', { className: 'aq-tip-v' }, fee.spend == null ? '—' : '¥' + fee.spend.toFixed(2))),
               fee.requestCount != null ? h('div', { className: 'aq-tip-line' }, h('span', { className: 'aq-tip-k' }, '今日请求次数'), h('span', { className: 'aq-tip-v' }, fmtTokens(fee.requestCount))) : null,
               fee.cacheHitRate != null ? h('div', { className: 'aq-tip-line' }, h('span', { className: 'aq-tip-k' }, '缓存命中率'), h('span', { className: 'aq-tip-v' }, (fee.cacheHitRate * 100).toFixed(1) + '%')) : null),
-            h('div', { className: 'aq-tip-note' }, '口径说明：今日用量/费用由本插件自有账本自首次运行起实时统计，不回填历史或其他插件账本；费用按公开单价与峰谷规则估算，实际扣费以官方账单为准。')),
+        h('div', { className: 'aq-tip-note' }, '口径说明：今日用量/费用由本插件自有账本自首次运行起实时统计，不会静默回填历史或其他插件账本；历史旧账本仅在手动运行只读迁移工具后按事件去重合并。费用按公开单价与峰谷规则估算，实际扣费以官方账单为准。')),
       fee.demo ? h('div', { className: 'aq-tip-demo' }, '演示数据 · 非真实费用，仅用于预览') : null
     )
   }
@@ -2174,8 +2174,8 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
         const badge = h('div', { className: 'aq-rate unknown', 'data-price-mode': 'neutral', 'data-fee-badge': 'estimate' }, badgeText)
         metaEl = h('div', { className: 'aq-agent-meta' }, h('strong', null, info.label), badge)
       }
-      const noteLines = s.unavailable ? [s.reason || '本轮暂未取到该渠道的会话记录。', '本地账本自本插件首次运行起实时记录，不回填历史或其他插件账本；实际扣费以官方账单为准。'] : [
-        '来源：本插件本地用量账本（按本会话、本渠道汇总；自首次运行起实时记录，不回填历史或其他插件账本）。',
+          const noteLines = s.unavailable ? [s.reason || '本轮暂未取到该渠道的会话记录。', '本地实时账本自本插件首次运行起实时记录，不会静默回填历史或其他插件账本；历史旧账本仅在手动运行只读迁移工具后去重合并。实际扣费以官方账单为准。'] : [
+            '来源：本插件本地用量账本（按本会话、本渠道汇总；自首次运行起实时记录，不会静默回填历史或其他插件账本；历史旧账本仅在手动运行只读迁移工具后去重合并）。',
         '模型：' + ((feeOwned && s.model) || route.model || '—'),
         sessionCost == null
           ? (s.unpriced ? '该渠道 ' + s.unpriced + ' 条调用均未配置计费规则，金额记为未计价（unpriced），不当作免费。' : '尚未产生该渠道的已计价调用。')
@@ -2380,6 +2380,7 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
     const [demo, setDemo] = React.useState(initialDemo)
     const [demoSettings, setDemoSettings] = React.useState(() => clientDefaultSettings())
     const [settingsOpen, setSettingsOpen] = React.useState(!!preview.settingsOpen)
+    const [statsOpen, setStatsOpen] = React.useState(false)
     const [menu, setMenu] = React.useState(null)
     const [switcher, setSwitcher] = React.useState(null)
     const [slotBindings, setSlotBindings] = React.useState(() => readSlotBindings(preview))
@@ -2999,7 +3000,7 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
         h('button', { type: 'button', className: 'aq-iconbtn', disabled: safePageIndex >= pages.length - 1, title: '下一页', 'aria-label': '下一页', onClick: () => setPageIndex((i) => Math.min(pages.length - 1, i + 1)) }, '›')
       ),
       h('button', { type: 'button', className: 'aq-iconbtn', title: '立即刷新全部渠道', disabled: refreshing, onClick: () => doRefresh(), 'aria-label': '刷新全部' },
-        h('svg', { width: 13, height: 13, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }, 
+        h('svg', { width: 13, height: 13, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' },
           h('path', { d: 'M13.3 8.2 A5.4 5.4 0 1 1 11.7 4.1' }), h('path', { d: 'M12.1 1.6 L12.1 4.6 L9.1 4.6' }))),
       canOrient && h('button', {
         type: 'button', className: 'aq-iconbtn aq-layout-toggle', 'data-action': 'layout',
@@ -3014,6 +3015,9 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
       h('button', { type: 'button', className: 'aq-iconbtn' + (settingsOpen ? ' on' : ''), title: '显示设置', onClick: () => { setSettingsOpen(!settingsOpen); setMenu(null) }, 'aria-label': '显示设置' },
         h('svg', { width: 13, height: 13, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' },
           h('path', { d: 'M2 4.2 L14 4.2 M2 8 L14 8 M2 11.8 L14 11.8' }), h('circle', { cx: 5.4, cy: 4.2, r: 1.5, fill: '#142034' }), h('circle', { cx: 10.4, cy: 8, r: 1.5, fill: '#142034' }), h('circle', { cx: 6.8, cy: 11.8, r: 1.5, fill: '#142034' }))),
+      h('button', { type: 'button', className: 'aq-iconbtn' + (statsOpen ? ' on' : ''), title: '费用统计', 'data-action': 'stats', onClick: () => { setStatsOpen(true); setMenu(null) }, 'aria-label': '费用统计' },
+        h('svg', { width: 13, height: 13, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round' },
+          h('path', { d: 'M2.5 13.5h11' }), h('path', { d: 'M4.2 13.5V8.2 M8 13.5V3 M11.8 13.5V6' }))),
       !bothHidden && h('button', { type: 'button', className: 'aq-iconbtn', title: '收起为紧凑小胶囊', onClick: collapseDock, 'aria-label': '收起面板' },
         h('svg', { width: 13, height: 13, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' },
           h('path', { d: 'M3.5 10.5 L12.5 10.5' })))
@@ -3139,6 +3143,8 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
         else setSettingsOpen(!settingsOpen)
       } },
         menuIcon('M2 4h12M2 8h12M2 12h12M5 2v4M11 6v4M6 10v4'), settingsOpen && !bothHidden ? '收起详细设置' : '显示设置…'),
+      h('button', { type: 'button', className: 'aq-mi', 'data-action': 'stats', onClick: () => { setMenu(null); setStatsOpen(true) } },
+        menuIcon('M2.5 13.5h11M4.2 13.5V8.2M8 13.5V3M11.8 13.5V6'), '费用统计…', h('small', null, '按模型 / 渠道 / 会话 / 日期')),
       h('button', { type: 'button', className: 'aq-mi', onClick: () => {
         hasExplicitPos.current = false
         anchorRef.current = null
@@ -3203,11 +3209,14 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
     const legacyHideCss = !demo && takeoverLegacy
       ? '\n[data-token-monitor-balance]:not([data-showcase-instance]){display:none!important;visibility:hidden!important;pointer-events:none!important}\n'
       : ''
+    // 新徽标接管展示时，隐藏旧插件在同一会话标题/会话行留下的重复金额节点；旧插件仍可继续记账。
+    const legacySessionBadgeHideCss = '\n[data-dsh-token-monitor-session-cost]{display:none!important;visibility:hidden!important}\n[data-token-monitor-stats],[data-token-usage]{display:none!important;visibility:hidden!important}\n'
+    const statsEl = statsOpen && h(AgentQuotaStatsWindow, { onClose: () => setStatsOpen(false) })
 
     return h(React.Fragment, null,
-      h('style', { 'data-agent-quota-style': '1' }, CSS + legacyHideCss),
+      h('style', { 'data-agent-quota-style': '1' }, CSS + AGENT_QUOTA_UI_CSS + legacyHideCss + legacySessionBadgeHideCss),
       h('main', {
-      ref: cardRef, className: 'aq-card', 'aria-label': bothHidden ? '智能体资源（已收起）' : '智能体资源', 'data-agent-quota': '1', 'data-version': '0.15.0',
+      ref: cardRef, className: 'aq-card', 'aria-label': bothHidden ? '智能体资源（已收起）' : '智能体资源', 'data-agent-quota': '1', 'data-version': '0.17.1',
         'data-collapsed': bothHidden ? '1' : undefined,
         'data-layout': layout,
         'data-dual': verticalLayout ? '1' : undefined,
@@ -3242,9 +3251,667 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
         collapsedEl,
         settingsEl
       ),
+      statsEl,
       menuEl,
       switcherEl
     )
+  }
+
+  // ---- 所有会话费用徽标：宿主会话投影优先，新插件自有账本兜底 ----
+  let sessionCostState = { map: new Map(), loaded: false, error: false, generatedAt: null }
+  const sessionCostListeners = new Set()
+  let sessionCostInflight = null
+  let sessionCostPoll = null
+
+  function normalizeSessionCostId(id) {
+    const s = String(id ?? '').trim()
+    return s.startsWith('session-') ? s.slice('session-'.length) : s
+  }
+
+  function formatSessionCostBadge(cost, currency = 'CNY') {
+    const n = Number(cost)
+    if (!Number.isFinite(n) || n <= 0) return null
+    const symbols = { CNY: '¥', USD: '$', EUR: '€', GBP: '£', JPY: 'JP¥' }
+    const cur = typeof currency === 'string' && /^[A-Z]{3}$/.test(currency.trim().toUpperCase()) ? currency.trim().toUpperCase() : 'CNY'
+    const sym = symbols[cur] || (cur + ' ')
+    return sym + (n < 0.01 ? n.toFixed(4) : n.toFixed(2))
+  }
+
+  function announceSessionCosts() {
+    for (const listener of [...sessionCostListeners]) {
+      try { listener() } catch { /* 单个徽标异常不影响其他会话 */ }
+    }
+  }
+
+  function refreshSessionCosts(force = false) {
+    if (sessionCostInflight) return sessionCostInflight
+    if (!force && sessionCostState.loaded) return Promise.resolve()
+    if (typeof fetch !== 'function') return Promise.resolve()
+    sessionCostInflight = fetch(monitorUrl('/api/agent-quota/fee/session-costs'), { credentials: 'same-origin', cache: 'no-store' })
+      .then((r) => (r && r.ok ? r.json() : null))
+      .then((body) => {
+        if (!body || !Array.isArray(body.sessions)) return
+        const map = new Map()
+        for (const row of body.sessions) {
+          const id = normalizeSessionCostId(row && (row.id || row.sessionId))
+          if (id) map.set(id, row)
+        }
+        sessionCostState = { map, loaded: true, error: false, generatedAt: body.generatedAt ?? Date.now() }
+        announceSessionCosts()
+      })
+      .catch(() => {
+        sessionCostState = { ...sessionCostState, error: true }
+        announceSessionCosts()
+      })
+      .finally(() => { sessionCostInflight = null })
+    return sessionCostInflight
+  }
+
+  function subscribeSessionCosts(listener) {
+    sessionCostListeners.add(listener)
+    if (!sessionCostPoll && typeof setInterval === 'function') {
+      sessionCostPoll = setInterval(() => {
+        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return
+        void refreshSessionCosts(true)
+      }, 30000)
+      try { if (sessionCostPoll && typeof sessionCostPoll.unref === 'function') sessionCostPoll.unref() } catch { /* browser timer */ }
+    }
+    void refreshSessionCosts(false)
+    return () => { sessionCostListeners.delete(listener) }
+  }
+
+  function useSessionCostLedger() {
+    const [, bump] = React.useState(0)
+    React.useEffect(() => {
+      let alive = true
+      const off = subscribeSessionCosts(() => { if (alive) bump((n) => n + 1) })
+      return () => { alive = false; off() }
+    }, [])
+    return sessionCostState
+  }
+
+  function SessionCostBadgeView({ sessionId, projectionCost }) {
+    const ledger = useSessionCostLedger()
+    let cost = null
+    let currency = 'CNY'
+    let source = ''
+    if (typeof projectionCost === 'number' && Number.isFinite(projectionCost) && projectionCost > 0) {
+      cost = projectionCost
+      source = 'host-projection'
+    } else {
+      const row = ledger.map.get(normalizeSessionCostId(sessionId))
+      if (row && row.mixedCurrency !== true && row.cost !== null && Number(row.cost) > 0) {
+        cost = Number(row.cost)
+        currency = row.currency || 'CNY'
+        source = 'agent-quota-ledger'
+      }
+    }
+    const text = formatSessionCostBadge(cost, currency)
+    if (!text) return null
+    return h('span', {
+      'data-agent-quota-session-cost': '1',
+      'data-cost-source': source,
+      title: source === 'host-projection' ? '会话消费金额（宿主会话投影）' : '会话消费金额（额度插件本地账本估算）',
+      style: { flex: 'none', marginRight: '10px', fontSize: '12px', lineHeight: '20px', color: '#4176e6', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' },
+    }, text)
+  }
+
+  function HostProjectionSessionCostBadge({ sessionId, useSessions }) {
+    const normalized = normalizeSessionCostId(sessionId)
+    const projectionCost = useSessions((state) => {
+      const byId = state && state.byId
+      if (!byId || !normalized) return undefined
+      for (const key of [sessionId, normalized, 'session-' + normalized]) {
+        const value = byId[key] && byId[key].projectionValues && byId[key].projectionValues.tokenCost && byId[key].projectionValues.tokenCost.cost
+        if (typeof value === 'number' && Number.isFinite(value) && value > 0) return value
+      }
+      return undefined
+    })
+    return h(SessionCostBadgeView, { sessionId, projectionCost })
+  }
+
+  function AgentQuotaSessionCostBadge(props) {
+    const p = props || {}
+    const sessionId = p.sessionId || (p.session && p.session.id) || ''
+    if (!sessionId) return null
+    if (typeof p.useSessions === 'function') return h(HostProjectionSessionCostBadge, { sessionId, useSessions: p.useSessions })
+    return h(SessionCostBadgeView, { sessionId, projectionCost: undefined })
+  }
+
+  // ==================== 功能等价迁移：统计窗口 / 会话累计条 / 单次用量行 ====================
+  const AGENT_QUOTA_UI_CSS = `
+.aq-session-stats{display:inline-flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:12px;line-height:16px;color:var(--dsh-color-text-secondary,#888);font-variant-numeric:tabular-nums}
+.aq-session-stats .cost{font-weight:600;color:var(--dsh-color-accent,#4c8dff)}
+.aq-usage-row{display:inline-flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:3px 10px;font-size:12px;line-height:18px;color:var(--dsh-color-text-secondary,#888);font-variant-numeric:tabular-nums}
+.aq-usage-row .cost{font-weight:600;color:var(--dsh-color-accent,#4c8dff)}
+.aq-usage-row .cost.aq-pending,.aq-usage-row .cost.aq-unknown{font-weight:500;opacity:.72}
+.aq-usage-row .model{color:var(--dsh-color-text-secondary,#999)}
+.aq-stats-overlay{position:fixed;inset:0;z-index:2600;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(3,9,18,.68);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);font-family:Arial,'Segoe UI Variable','Segoe UI','Microsoft YaHei UI','Noto Sans CJK SC',sans-serif;color:#eaf2ff;font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums;box-sizing:border-box}
+.aq-stats-overlay *,.aq-stats-overlay *::before,.aq-stats-overlay *::after{box-sizing:border-box}
+.aq-stats-panel{width:min(1160px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #2d405e;border-radius:18px;background:radial-gradient(1200px 480px at 0% 0%,rgba(58,104,190,.24),rgba(16,26,44,0) 60%),linear-gradient(155deg,#152033 0%,#0d1524 70%);box-shadow:0 28px 90px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03) inset}
+.aq-stats-head{display:flex;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid rgba(120,150,200,.18);background:linear-gradient(90deg,rgba(76,141,255,.15),rgba(76,141,255,0) 58%)}
+.aq-stats-title{font-size:17px;font-weight:700;color:#f4f8ff;letter-spacing:.3px}
+.aq-stats-sub{color:#8fa5c6;font-size:12px;margin-top:2px}
+.aq-stats-spacer{flex:1}
+.aq-stats-body{overflow:auto;padding:14px 20px 18px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.aq-stats-btn{appearance:none;-webkit-appearance:none;border:1px solid #33486a;background:#1a2941;color:#dfe9fb;border-radius:9px;padding:5px 11px;font-size:12px;line-height:1.5;font-family:inherit;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+.aq-stats-btn:hover:not(:disabled){border-color:#5b8cff;color:#fff;background:#223657}
+.aq-stats-btn:disabled{opacity:.42;cursor:default}
+.aq-stats-btn.aq-on{background:#2f6fed;border-color:#5b8cff;color:#fff;font-weight:600}
+.aq-stats-btn:focus-visible,.aq-stats-select:focus-visible{outline:2px solid #7db4ff;outline-offset:1px}
+.aq-stats-x{width:30px;height:30px;padding:0;font-size:18px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.aq-stats-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.aq-stats-seg{display:inline-flex;background:#0b1424;border:1px solid #2a3b56;border-radius:10px;padding:3px;gap:2px}
+.aq-stats-seg .aq-stats-btn{border:none;background:transparent;border-radius:7px;padding:4px 10px;color:#9db0cc}
+.aq-stats-seg .aq-stats-btn.aq-on{background:#2f6fed;color:#fff}
+.aq-stats-select{appearance:auto;background:#0e192b;border:1px solid #2f4566;color:#e3edfc;border-radius:9px;padding:5px 8px;font-size:12px;height:30px;max-width:250px;outline:none;font-family:inherit;cursor:pointer}
+.aq-stats-select:hover{border-color:#4d70a8}
+.aq-stats-clear{margin-left:auto;color:#8fb4f5;background:transparent;border-color:transparent}
+.aq-stats-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.aq-stats-card{background:linear-gradient(160deg,rgba(38,58,90,.72),rgba(19,31,50,.72));border:1px solid rgba(105,140,195,.2);border-radius:13px;padding:11px 13px;min-width:0}
+.aq-stats-card .k{font-size:11px;color:#8fa5c6;margin-bottom:5px;letter-spacing:.3px}
+.aq-stats-card .v{font-size:20px;font-weight:700;color:#f5f9ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.aq-stats-card .v.accent{background:linear-gradient(90deg,#8cc2ff,#72e7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.aq-stats-card .d{font-size:11px;color:#8ea4c4;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aq-stats-section{background:rgba(12,21,36,.62);border:1px solid rgba(105,140,195,.16);border-radius:13px;padding:11px 13px;min-width:0}
+.aq-stats-section-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.aq-stats-section-title h4{margin:0;font-size:12px;font-weight:600;color:#b7c9e4;letter-spacing:.4px}
+.aq-stats-split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.aq-stats-split .item{background:rgba(34,52,82,.55);border:1px solid rgba(105,140,195,.1);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
+.aq-stats-split .item span{color:#a9bcda;font-size:12px}
+.aq-stats-split .item b{color:#f1f6ff;font-size:14px;white-space:nowrap}
+.aq-stats-split .item small{color:#7f95b6;font-size:11px;margin-left:4px;font-weight:400}
+.aq-stats-tabs{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.aq-stats-tablewrap{overflow:auto;max-height:250px;border-radius:10px;border:1px solid rgba(105,140,195,.14);background:rgba(9,16,28,.4)}
+.aq-stats-tablewrap.tall{max-height:320px}
+.aq-stats-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+.aq-stats-table th{position:sticky;top:0;z-index:1;background:#16243a;color:#9db3d2;font-weight:600;text-align:right;padding:7px 10px;border-bottom:1px solid #2a3d5c}
+.aq-stats-table td{padding:6px 10px;border-bottom:1px solid rgba(105,140,195,.09);text-align:right;color:#dce8fa}
+.aq-stats-table th.l,.aq-stats-table td.l{text-align:left}
+.aq-stats-table tbody tr:last-child td{border-bottom:none}
+.aq-stats-table tbody tr:hover{background:rgba(76,141,255,.09)}
+.aq-stats-table td.name{font-weight:600;color:#eef5ff;max-width:300px;overflow:hidden;text-overflow:ellipsis}
+.aq-stats-table td.dim{color:#8ea4c4}
+.aq-stats-table td.money{font-weight:600;color:#9fd0ff}
+.aq-stats-pill{display:inline-block;padding:0 7px;border-radius:20px;font-size:11px;line-height:18px;background:#1d3459;color:#8fc1ff;margin-left:4px;vertical-align:baseline}
+.aq-stats-pill.warn{background:#3a2a1b;color:#ffc777}
+.aq-stats-pill.ok{background:#153a2f;color:#72e2b3}
+.aq-stats-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#8fa5c6;font-size:11.5px;padding-top:1px}
+.aq-stats-empty{padding:26px 12px;text-align:center;color:#8fa5c6;font-size:13px}
+.aq-stats-error{padding:10px 12px;border-radius:10px;background:rgba(120,40,45,.35);border:1px solid rgba(255,120,120,.35);color:#ffc7c7;font-size:12px}
+.aq-stats-notice{padding:8px 11px;border-radius:10px;background:rgba(120,84,24,.22);border:1px solid rgba(255,190,100,.22);color:#efd3a2;font-size:12px}
+.aq-stats-pager{display:inline-flex;align-items:center;gap:6px;margin-left:auto;color:#8fa5c6;font-size:12px}
+@media (max-width:860px){.aq-stats-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.aq-stats-split{grid-template-columns:1fr}.aq-stats-overlay{padding:10px}.aq-stats-panel{max-height:calc(100vh - 20px)}}
+`
+  const AQ_STATS_RANGES = [['today', '今日'], ['yesterday', '昨日'], ['7d', '近7天'], ['30d', '近30天'], ['all', '全部']]
+  const AQ_STATS_DIMS = [['model', '按模型'], ['provider', '按渠道'], ['session', '按会话'], ['day', '按天'], ['origin', '按来源']]
+  const AQ_STATS_PAGE = 25
+  let aqStatsOptionsCache = null
+  function aqFmtTok(n) {
+    const v = Number(n)
+    if (!Number.isFinite(v)) return '—'
+    const abs = Math.abs(v)
+    if (abs >= 1e12) return (v / 1e12).toFixed(2) + 'T'
+    if (abs >= 1e9) return (v / 1e9).toFixed(2) + 'B'
+    if (abs >= 1e6) return (v / 1e6).toFixed(2) + 'M'
+    if (abs >= 1e3) return (v / 1e3).toFixed(1) + 'k'
+    return String(Math.round(v))
+  }
+  function aqFmtMoney(value, currency = 'CNY') {
+    const n = Number(value)
+    if (!Number.isFinite(n)) return '—'
+    const sym = fmtCurrencySymbol(currency || 'CNY')
+    const abs = Math.abs(n)
+    let s
+    if (abs >= 1000) s = n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    else if (abs >= 0.01) s = n.toFixed(4).replace(/0+$/, '').replace(/\.$/, '')
+    else if (abs > 0) s = n.toPrecision(3)
+    else s = '0'
+    return (n < 0 ? '-' : '') + sym + s.replace('-', '')
+  }
+  function aqFmtBarCost(n) {
+    const v = Number(n)
+    if (!Number.isFinite(v)) return '—'
+    if (v === 0) return '¥0'
+    if (v < 0.0001) return '¥' + v.toExponential(2)
+    if (v < 0.01) return '¥' + v.toFixed(5)
+    return '¥' + v.toFixed(4)
+  }
+  function aqFmtRate(ratio) {
+    const r = Number(ratio)
+    if (!Number.isFinite(r) || r < 0) return '—'
+    return (r * 100).toFixed(2) + '%'
+  }
+  function aqFmtTime(ts) {
+    const n = Number(ts)
+    if (!Number.isFinite(n) || n <= 0) return '—'
+    const d = new Date(n + 8 * 3600000)
+    const p = (x) => String(x).padStart(2, '0')
+    return p(d.getUTCMonth() + 1) + '-' + p(d.getUTCDate()) + ' ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds())
+  }
+  function aqStatsUrl(endpoint, params) {
+    const sp = new URLSearchParams()
+    for (const k of Object.keys(params || {})) {
+      const v = params[k]
+      if (v !== undefined && v !== null && v !== '') sp.set(k, String(v))
+    }
+    const q = sp.toString()
+    return monitorUrl('/api/agent-quota/fee/' + endpoint + (q ? '?' + q : ''))
+  }
+  function aqFetchJson(url) {
+    return fetch(url, { credentials: 'same-origin', cache: 'no-store' }).then((r) => {
+      if (r && r.ok) return r.json()
+      return Promise.resolve(r ? r.json().catch(() => null) : null).then((b) => { throw new Error((b && (b.error || b.message)) || ('HTTP ' + (r ? r.status : '?'))) })
+    })
+  }
+  function aqSummaryMoney(summary) {
+    const by = summary && summary.costByCurrency && typeof summary.costByCurrency === 'object' ? summary.costByCurrency : null
+    const entries = by ? Object.entries(by).filter(([, v]) => Number(v) > 0) : []
+    if (entries.length) return entries.map(([cur, v]) => aqFmtMoney(v, cur)).join(' · ')
+    const spend = Number(summary && summary.spendCny)
+    return aqFmtMoney(Number.isFinite(spend) ? spend : 0, 'CNY')
+  }
+  function aqSessionShort(id) {
+    const raw = String(id || '')
+    const norm = normalizeSessionCostId(raw)
+    return norm.length > 10 ? norm.slice(0, 8) + '…' : norm || raw
+  }
+  function aqSessionLabel(id, requests) {
+    const norm = normalizeSessionCostId(id)
+    let title = ''
+    try {
+      const row = sessionCostState.map.get(norm)
+      if (row && typeof row.title === 'string' && row.title.trim()) title = row.title.trim()
+    } catch { /* 标题仅用于美化下拉项 */ }
+    const suffix = requests !== undefined && requests !== null ? ' · ' + fmtTokens(requests) + ' 次' : ''
+    return (title ? title + ' · ' + aqSessionShort(norm) : '会话 ' + aqSessionShort(norm)) + suffix
+  }
+  function aqGroupLabel(group, dim) {
+    const key = String(group && group.key !== undefined ? group.key : '')
+    if (dim === 'session') return aqSessionLabel(key, group.requestCount)
+    if (dim === 'origin') return key === 'live' ? '新账本（实时）' : key === 'legacy' ? '历史账本（迁移）' : key || '未知'
+    return key || '（未标注）'
+  }
+  function aqLoadStatsOptions() {
+    if (aqStatsOptionsCache) return Promise.resolve(aqStatsOptionsCache)
+    return Promise.all(['provider', 'model', 'session'].map((by) => aqFetchJson(aqStatsUrl('breakdown', { range: 'all', by })))).then((parts) => {
+      const pick = (part, by) => (Array.isArray(part && part.groups) ? part.groups.slice() : []).filter((g) => g && g.key !== undefined)
+        .sort((a, b) => by === 'session' ? (Number(b.lastTimestamp) || 0) - (Number(a.lastTimestamp) || 0) : (Number(b.requestCount) || 0) - (Number(a.requestCount) || 0))
+      aqStatsOptionsCache = { providers: pick(parts[0], 'provider'), models: pick(parts[1], 'model'), sessions: pick(parts[2], 'session') }
+      return aqStatsOptionsCache
+    })
+  }
+  function AqStatsCard({ label, value, detail, accent }) {
+    return h('div', { className: 'aq-stats-card' },
+      h('div', { className: 'k' }, label),
+      h('div', { className: 'v' + (accent ? ' accent' : ''), title: String(value) }, value),
+      detail ? h('div', { className: 'd', title: String(detail) }, detail) : null)
+  }
+  function AqStatsBreakdownTable({ groups, dim }) {
+    if (!groups || !groups.length) return h('div', { className: 'aq-stats-empty' }, '当前筛选条件下没有调用记录')
+    return h('div', { className: 'aq-stats-tablewrap' },
+      h('table', { className: 'aq-stats-table', 'data-agent-quota-stats-table': 'breakdown' },
+        h('thead', null, h('tr', null,
+          h('th', { className: 'l' }, AQ_STATS_DIMS.filter(([k]) => k === dim).map(([, label]) => label)[0] || '分组'),
+          h('th', null, '请求数'), h('th', null, '输入 tokens'), h('th', null, '缓存读'), h('th', null, '输出'), h('th', null, '缓存命中'), h('th', null, '费用'))),
+        h('tbody', null, groups.map((g, i) => {
+          const label = aqGroupLabel(g, dim)
+          const currency = g.costCurrency || g.currency || 'CNY'
+          const unpriced = Number(g.unpricedCount) || 0
+          const hasCost = Number(g.pricedCount) > 0 || Number(g.cost) > 0
+          return h('tr', { key: String(g.key) + ':' + i },
+            h('td', { className: 'l name', title: label }, label,
+              dim === 'session' && g.lastTimestamp ? h('span', { className: 'aq-stats-pill' }, aqFmtTime(g.lastTimestamp).slice(0, 5)) : null,
+              unpriced > 0 ? h('span', { className: 'aq-stats-pill warn' }, '未计价 ' + fmtTokens(unpriced) + ' 次') : null),
+            h('td', null, fmtTokens(g.requestCount || 0)),
+            h('td', { title: fmtTokens((Number(g.inputTokens) || 0) + (Number(g.cacheWriteTokens) || 0)) + ' tokens（含缓存写入）' }, aqFmtTok((Number(g.inputTokens) || 0) + (Number(g.cacheWriteTokens) || 0))),
+            h('td', { title: fmtTokens(g.cacheReadTokens || 0) + ' tokens' }, aqFmtTok(g.cacheReadTokens || 0)),
+            h('td', { title: fmtTokens(g.outputTokens || 0) + ' tokens' }, aqFmtTok(g.outputTokens || 0)),
+            h('td', null, aqFmtRate(g.cacheHitRate)),
+            h('td', { className: 'money', title: '输入 ' + aqFmtMoney(g.costInput || 0, currency) + ' · 缓存 ' + aqFmtMoney(g.costCache || 0, currency) + ' · 输出 ' + aqFmtMoney(g.costOutput || 0, currency) }, hasCost ? (g.mixedCurrency ? aqSummaryMoney(g) : aqFmtMoney(g.cost, currency)) : '—'))
+        }))))
+  }
+  function AqStatsRecordsTable({ records, loaded }) {
+    if (!loaded) return h('div', { className: 'aq-stats-empty' }, '正在读取调用明细…')
+    if (!records || !records.length) return h('div', { className: 'aq-stats-empty' }, '该筛选条件下没有调用明细')
+    return h('div', { className: 'aq-stats-tablewrap' },
+      h('table', { className: 'aq-stats-table', 'data-agent-quota-stats-table': 'records' },
+        h('thead', null, h('tr', null,
+          h('th', { className: 'l' }, '时间'), h('th', { className: 'l' }, '渠道'), h('th', { className: 'l' }, '模型'), h('th', { className: 'l' }, '会话'),
+          h('th', null, '输入'), h('th', null, '缓存读'), h('th', null, '输出'), h('th', null, '费用'), h('th', { className: 'l' }, '来源'))),
+        h('tbody', null, records.map((r, i) => {
+          const cur = r.currency || 'CNY'
+          const priced = r.billingStatus === 'priced'
+          const disabled = r.billingStatus === 'disabled'
+          const costTitle = priced ? ('输入 ' + aqFmtMoney(r.costInput || 0, cur) + ' · 缓存 ' + aqFmtMoney(r.costCache || 0, cur) + ' · 输出 ' + aqFmtMoney(r.costOutput || 0, cur) + (r.billingRuleVersion ? ' · ' + r.billingRuleVersion : '')) : (disabled ? '计价已停用' : '该渠道/模型暂无计价规则')
+          const inputShown = (Number(r.inputTokens) || 0) + (Number(r.cacheWriteTokens) || 0)
+          return h('tr', { key: String(r.sessionId) + ':' + String(r.sourceEventSeq !== undefined ? r.sourceEventSeq : i) + ':' + String(r.timestamp) + ':' + i, 'data-origin': r.origin || '' },
+            h('td', { className: 'l dim', title: aqFmtTime(r.timestamp) + '（北京时间）' }, aqFmtTime(r.timestamp)),
+            h('td', { className: 'l', title: r.provider || '' }, r.provider || '—'),
+            h('td', { className: 'l name', title: r.model || '' }, r.model || '—'),
+            h('td', { className: 'l dim', title: r.sessionId || '' }, aqSessionShort(r.sessionId)),
+            h('td', { title: fmtTokens(inputShown) + ' tokens（未缓存输入 + 缓存写入）' }, aqFmtTok(inputShown)),
+            h('td', { title: fmtTokens(r.cacheReadTokens || 0) + ' tokens' }, aqFmtTok(r.cacheReadTokens || 0)),
+            h('td', { title: fmtTokens(r.outputTokens || 0) + ' tokens' }, aqFmtTok(r.outputTokens || 0)),
+            h('td', { className: priced ? 'money' : 'dim', title: costTitle }, priced ? aqFmtMoney(r.cost, cur) : disabled ? '已停用' : '未计价'),
+            h('td', { className: 'l' }, r.origin === 'legacy' ? h('span', { className: 'aq-stats-pill' }, '历史') : h('span', { className: 'aq-stats-pill ok' }, '实时')))
+        }))))
+  }
+  function AgentQuotaStatsWindow({ onClose }) {
+    const [range, setRange] = React.useState('today')
+    const [provider, setProvider] = React.useState('')
+    const [model, setModel] = React.useState('')
+    const [sessionId, setSessionId] = React.useState('')
+    const [dim, setDim] = React.useState('model')
+    const [offset, setOffset] = React.useState(0)
+    const [tick, setTick] = React.useState(0)
+    const [opts, setOpts] = React.useState(() => aqStatsOptionsCache || { providers: [], models: [], sessions: [] })
+    const [optsError, setOptsError] = React.useState('')
+    const [summary, setSummary] = React.useState(null)
+    const [groups, setGroups] = React.useState([])
+    const [records, setRecords] = React.useState([])
+    const [total, setTotal] = React.useState(0)
+    const [generatedAt, setGeneratedAt] = React.useState(null)
+    const [bounds, setBounds] = React.useState({ from: null, to: null })
+    const [unpriced, setUnpriced] = React.useState([])
+    const [loading, setLoading] = React.useState(true)
+    const [error, setError] = React.useState('')
+
+    React.useEffect(() => {
+      let alive = true
+      if (!aqStatsOptionsCache) {
+        aqLoadStatsOptions().then((o) => { if (alive) setOpts(o) }).catch((e) => { if (alive) setOptsError(String((e && e.message) || e)) })
+      }
+      return () => { alive = false }
+    }, [])
+    React.useEffect(() => {
+      const onKey = (e) => { if (e.key === 'Escape') onClose() }
+      document.addEventListener('keydown', onKey, true)
+      return () => document.removeEventListener('keydown', onKey, true)
+    }, [onClose])
+    React.useEffect(() => {
+      let dead = false
+      setLoading(true); setError('')
+      const base = { range, provider, model, sessionId }
+      Promise.all([
+        aqFetchJson(aqStatsUrl('statistics', base)),
+        aqFetchJson(aqStatsUrl('breakdown', { ...base, by: dim })),
+        aqFetchJson(aqStatsUrl('records', { ...base, limit: AQ_STATS_PAGE, offset, order: 'desc' })),
+      ]).then(([st, bd, rec]) => {
+        if (dead) return
+        setSummary(st && st.summary ? st.summary : null)
+        setGroups(bd && Array.isArray(bd.groups) ? bd.groups : [])
+        setRecords(rec && Array.isArray(rec.records) ? rec.records : [])
+        setTotal(Number(rec && rec.total) || 0)
+        setBounds({ from: (bd && bd.from) || null, to: (bd && bd.to) || null })
+        setUnpriced(st && Array.isArray(st.unpricedInventory) ? st.unpricedInventory : [])
+        setGeneratedAt((st && st.generatedAt) || Date.now())
+        setLoading(false)
+      }).catch((e) => { if (!dead) { setError(String((e && e.message) || e)); setSummary(null); setGroups([]); setRecords([]); setTotal(0); setLoading(false) } })
+      return () => { dead = true }
+    }, [range, provider, model, sessionId, dim, offset, tick])
+
+    const changeRange = (v) => { setRange(v); setOffset(0) }
+    const changeProvider = (v) => { setProvider(v); setOffset(0) }
+    const changeModel = (v) => { setModel(v); setOffset(0) }
+    const changeSession = (v) => { setSessionId(v); setOffset(0) }
+    const changeDim = (v) => { setDim(v) }
+    const hasFilter = !!(provider || model || sessionId)
+    const clearFilters = () => { setProvider(''); setModel(''); setSessionId(''); setOffset(0) }
+    const pageNo = Math.floor(offset / AQ_STATS_PAGE) + 1
+    const pageCount = Math.max(1, Math.ceil(total / AQ_STATS_PAGE))
+
+    const cur = (summary && (summary.costCurrency || summary.currency)) || 'CNY'
+    const cards = summary ? [
+      { label: '总费用（本地估算）', value: aqSummaryMoney(summary), accent: true, detail: '已计价 ' + fmtTokens(summary.pricedCount || 0) + ' 次' + (Number(summary.unpricedCount) > 0 ? ' · 未计价 ' + fmtTokens(summary.unpricedCount) + ' 次' : '') + (Number(summary.disabledCount) > 0 ? ' · 已停用 ' + fmtTokens(summary.disabledCount) + ' 次' : '') },
+      { label: '请求数', value: fmtTokens(summary.requestCount || 0), detail: (summary.activeDays !== undefined ? '活跃 ' + fmtTokens(summary.activeDays) + ' 天 · ' : '') + '峰时 ' + fmtTokens(summary.peakCount || 0) + ' 次' },
+      { label: '缓存命中率', value: aqFmtRate(summary.cacheHitRate), detail: '缓存读 ' + aqFmtTok(summary.cacheHitTokens !== undefined ? summary.cacheHitTokens : summary.cacheReadTokens || 0) + ' tokens' },
+      { label: '总 tokens', value: aqFmtTok(summary.totalTokens || 0), detail: '输入 + 缓存 + 输出', title: fmtTokens(summary.totalTokens || 0) + ' tokens' },
+      { label: '输入 tokens', value: aqFmtTok(summary.inputTokens || 0), detail: '其中缓存写 ' + aqFmtTok(summary.cacheWriteTokens || 0) + ' tokens' },
+      { label: '缓存读取 tokens', value: aqFmtTok(summary.cacheReadTokens || 0), detail: aqFmtRate(summary.cacheHitRate) + ' 的输入侧命中缓存' },
+      { label: '输出 tokens', value: aqFmtTok(summary.outputTokens || 0), detail: Number(summary.reasoningTokens) > 0 ? '其中推理 ' + aqFmtTok(summary.reasoningTokens) + ' tokens' : '模型生成输出' },
+      { label: '缓存写入 tokens', value: aqFmtTok(summary.cacheWriteTokens || 0), detail: '仅统计已上报缓存写入的调用' },
+    ] : []
+
+    const summaryView = summary ? h(React.Fragment, null,
+      h('div', { className: 'aq-stats-cards' }, cards.map((c) => h(AqStatsCard, { key: c.label, ...c }))),
+      h('div', { className: 'aq-stats-section' },
+        h('div', { className: 'aq-stats-section-title' }, h('h4', null, '分项费用'), summary.mixedCurrency ? h('span', { className: 'aq-stats-pill warn' }, '含多币种，分项按 CNY 展示') : null),
+        h('div', { className: 'aq-stats-split' },
+          h('div', { className: 'item' }, h('span', null, '输入费用'), h('b', { title: '未缓存输入 token 的费用' }, aqFmtMoney(summary.costInput || 0, cur))),
+          h('div', { className: 'item' }, h('span', null, '缓存读写费用'), h('b', { title: '缓存命中读 + 缓存写入' }, aqFmtMoney(summary.costCache || 0, cur))),
+          h('div', { className: 'item' }, h('span', null, '输出费用'), h('b', null, aqFmtMoney(summary.costOutput || 0, cur))))),
+      Number(summary.unpricedCount) > 0 ? h('div', { className: 'aq-stats-notice', role: 'note' },
+        '本次筛选有 ' + fmtTokens(summary.unpricedCount) + ' 次调用未计价，不计入上面的费用合计。',
+        !hasFilter && unpriced.length ? ' 全量未计价库存：' + unpriced.slice(0, 4).map((u) => (u.provider || '?') + '/' + (u.model || '?') + '（' + fmtTokens(u.requestCount || 0) + ' 次）').join('、') + (unpriced.length > 4 ? ' 等' : '') + '。' : '') : null
+    ) : (!loading && !error ? h('div', { className: 'aq-stats-empty' }, '当前筛选条件下没有用量数据') : null)
+
+    const filtersEl = h('div', { className: 'aq-stats-filters' },
+      h('div', { className: 'aq-stats-seg', role: 'group', 'aria-label': '时间范围' }, AQ_STATS_RANGES.map(([id, label]) =>
+        h('button', { key: id, type: 'button', className: 'aq-stats-btn' + (range === id ? ' aq-on' : ''), 'data-range': id, 'aria-pressed': range === id ? 'true' : 'false', onClick: () => changeRange(id) }, label))),
+      h('select', { className: 'aq-stats-select', 'aria-label': '按渠道筛选', 'data-filter': 'provider', value: provider, onChange: (e) => changeProvider(e.target.value) },
+        h('option', { value: '' }, '全部渠道'),
+        opts.providers.map((g) => h('option', { key: 'p:' + g.key, value: g.provider || g.key, title: g.provider || g.key }, (g.provider || g.key) + ' · ' + fmtTokens(g.requestCount || 0) + ' 次'))),
+      h('select', { className: 'aq-stats-select', 'aria-label': '按模型筛选', 'data-filter': 'model', value: model, onChange: (e) => changeModel(e.target.value) },
+        h('option', { value: '' }, '全部模型'),
+        opts.models.map((g, i) => h('option', { key: 'm:' + g.key + ':' + i, value: g.model || g.key, title: g.key }, (g.model || g.key) + ' · ' + fmtTokens(g.requestCount || 0) + ' 次'))),
+      h('select', { className: 'aq-stats-select', 'aria-label': '按会话筛选', 'data-filter': 'session', value: sessionId, onChange: (e) => changeSession(e.target.value), title: '按会话筛选（最近活跃在前）' },
+        h('option', { value: '' }, '全部会话'),
+        opts.sessions.map((g, i) => h('option', { key: 's:' + g.key + ':' + i, value: g.sessionId || g.key, title: g.sessionId || g.key }, aqSessionLabel(g.sessionId || g.key, g.requestCount)))),
+      hasFilter ? h('button', { type: 'button', className: 'aq-stats-btn aq-stats-clear', onClick: clearFilters }, '清除筛选') : null
+    )
+
+    return h('div', { className: 'aq-stats-overlay', 'data-agent-quota-stats-window': '1', role: 'presentation', onMouseDown: (e) => { if (e.target === e.currentTarget) onClose() } },
+      h('section', { className: 'aq-stats-panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': '费用统计', onMouseDown: (e) => e.stopPropagation() },
+        h('header', { className: 'aq-stats-head' },
+          h('div', null,
+            h('div', { className: 'aq-stats-title' }, '费用统计'),
+            h('div', { className: 'aq-stats-sub' }, '新额度插件 · 实时账本与历史迁移合并统计' + (bounds.from || bounds.to ? ' · ' + (bounds.from || '最早') + ' ~ ' + (bounds.to || '今') : (range === 'all' ? ' · 全部时间' : '')))),
+          h('div', { className: 'aq-stats-spacer' }),
+          loading ? h('span', { className: 'aq-stats-sub', 'data-stats-loading': '1' }, '加载中…') : null,
+          h('button', { type: 'button', className: 'aq-stats-btn', title: '重新读取最新统计与明细', onClick: () => setTick((t) => t + 1) }, '刷新'),
+          h('button', { type: 'button', className: 'aq-stats-btn aq-stats-x', title: '关闭（Esc）', 'aria-label': '关闭费用统计', 'data-action': 'close-stats', onClick: onClose }, '×')),
+        h('div', { className: 'aq-stats-body' },
+          filtersEl,
+          optsError ? h('div', { className: 'aq-stats-error', role: 'status' }, '筛选项加载失败：' + optsError + '；仍可按时间范围查看。') : null,
+          error ? h('div', { className: 'aq-stats-error', role: 'alert' }, '统计加载失败：' + error + '。可点击右上角刷新重试。') : null,
+          summaryView,
+          h('div', { className: 'aq-stats-section' },
+            h('div', { className: 'aq-stats-section-title' },
+              h('h4', null, '分组汇总'),
+              h('div', { className: 'aq-stats-tabs', role: 'group', 'aria-label': '分组维度' }, AQ_STATS_DIMS.map(([id, label]) =>
+                h('button', { key: id, type: 'button', className: 'aq-stats-btn' + (dim === id ? ' aq-on' : ''), 'data-dim': id, 'aria-pressed': dim === id ? 'true' : 'false', onClick: () => changeDim(id) }, label)))),
+            loading && !groups.length ? h('div', { className: 'aq-stats-empty' }, '正在汇总…') : h(AqStatsBreakdownTable, { groups, dim })),
+          h('div', { className: 'aq-stats-section' },
+            h('div', { className: 'aq-stats-section-title' },
+              h('h4', null, '调用明细'),
+              h('span', { className: 'aq-stats-pill' }, '按时间倒序'),
+              h('div', { className: 'aq-stats-pager' },
+                h('span', { 'data-records-total': String(total) }, '共 ' + fmtTokens(total) + ' 条 · 第 ' + pageNo + '/' + pageCount + ' 页'),
+                h('button', { type: 'button', className: 'aq-stats-btn', 'data-action': 'records-prev', disabled: offset <= 0 || loading, onClick: () => setOffset((o) => Math.max(0, o - AQ_STATS_PAGE)) }, '上一页'),
+                h('button', { type: 'button', className: 'aq-stats-btn', 'data-action': 'records-next', disabled: offset + AQ_STATS_PAGE >= total || loading, onClick: () => setOffset((o) => o + AQ_STATS_PAGE) }, '下一页'))),
+            h(AqStatsRecordsTable, { records, loaded: !loading && !error })),
+          h('div', { className: 'aq-stats-foot' },
+            h('span', null, '费用为本地账本按计价规则估算，非官方账单；未计价调用不计入费用合计。'),
+            generatedAt ? h('span', { 'data-stats-generated-at': String(generatedAt) }, '数据截至 ' + aqFmtTime(generatedAt) + '（北京时间）') : null)
+        )))
+  }
+
+  // ---- 输入区会话累计条：读新插件自己的合并账本（/fee/session-costs），不依赖旧插件投影 ----
+  function AgentQuotaSessionStatsBar(props) {
+    const p = props || {}
+    const sessionId = p.sessionId || (p.session && p.session.id) || ''
+    const ledger = useSessionCostLedger()
+    const row = ledger && ledger.map ? ledger.map.get(normalizeSessionCostId(sessionId)) : null
+    if (!row) return null
+    const calls = Number(row.calls) || 0
+    const costValue = Number(row.cost)
+    const totalTokens = Number(row.totalTokens) || 0
+    if (!(calls > 0) && !(Number.isFinite(costValue) && costValue > 0)) return null
+    const inputTokens = Number(row.inputTokens) || 0
+    const cacheWriteTokens = Number(row.cacheWriteTokens) || 0
+    const outputTokens = Number(row.outputTokens) || 0
+    const priced = Number(row.pricedCalls) > 0 || (Number.isFinite(costValue) && costValue > 0)
+    const costText = !priced ? null : row.mixedCurrency === true ? '多币种' : aqFmtBarCost(Number.isFinite(costValue) ? costValue : 0)
+    const title = '本次会话累计（新额度插件账本，含历史迁移）' + (Number(row.unpricedCalls) > 0 ? '；其中 ' + row.unpricedCalls + ' 次未计价未计入费用' : '')
+    return h('div', { className: 'aq-session-stats', 'data-agent-quota-stats': '1', 'data-stats-source': 'agent-quota-ledger', role: 'status', 'aria-label': '本次会话累计用量', title },
+      h('span', null, '本次会话'),
+      costText ? h('span', { className: 'cost' }, costText) : null,
+      h('span', { title: fmtTokens(totalTokens) + ' tokens' }, aqFmtTok(totalTokens) + ' tokens'),
+      h('span', null, calls + ' 次调用'),
+      h('span', { title: '未缓存输入 + 缓存写入：' + fmtTokens(inputTokens + cacheWriteTokens) + ' tokens' }, '↑ ' + aqFmtTok(inputTokens + cacheWriteTokens)),
+      h('span', { title: '输出：' + fmtTokens(outputTokens) + ' tokens' }, '↓ ' + aqFmtTok(outputTokens)))
+  }
+
+  // ---- 对话流单次用量标记：由宿主 assistant/message 的 usage 直接生成，费用按调用序号查新账本 ----
+  let aqUsageDefinitionRegistered = false
+  const aqSessionUsageState = { bySession: new Map(), fetchedAt: new Map(), pending: new Map() }
+  const aqSessionUsageListeners = new Set()
+  function aqAnnounceSessionUsage() {
+    for (const listener of [...aqSessionUsageListeners]) { try { listener() } catch { /* 单行失败不影响其余 */ } }
+  }
+  function aqUsageKey(sessionId) { return normalizeSessionCostId(sessionId) }
+  function aqUsageRecordFromMap(map, data) {
+    if (!map || !data) return null
+    if (map.has(data.seq)) return map.get(data.seq)
+    if (Number.isInteger(data.turn) && Number.isInteger(data.step)) return map.get('t' + data.turn + 's' + data.step) || null
+    return null
+  }
+  function aqLoadSessionUsage(sessionId, { force = false } = {}) {
+    const raw = String(sessionId || '')
+    const key = aqUsageKey(raw)
+    if (!raw || !key) return Promise.resolve(null)
+    if (aqSessionUsageState.pending.has(key)) return aqSessionUsageState.pending.get(key)
+    const existing = aqSessionUsageState.bySession.get(key)
+    if (existing && !force) return Promise.resolve(existing)
+    if (existing && force && Date.now() - (aqSessionUsageState.fetchedAt.get(key) || 0) < 2500) return Promise.resolve(existing)
+    if (typeof fetch !== 'function') return Promise.resolve(existing || null)
+    const url = monitorUrl('/api/agent-quota/fee/usage?sessionId=' + encodeURIComponent(raw))
+    const task = fetch(url, { credentials: 'same-origin', cache: 'no-store' })
+      .then((r) => (r && r.ok ? r.json() : null))
+      .then((body) => {
+        if (!body || !Array.isArray(body.records)) return existing || null
+        const map = new Map()
+        for (const rec of body.records) {
+          if (!rec) continue
+          if (Number.isInteger(rec.sourceEventSeq) && !map.has(rec.sourceEventSeq)) map.set(rec.sourceEventSeq, rec)
+          if (Number.isInteger(rec.turn) && Number.isInteger(rec.step)) {
+            const k = 't' + rec.turn + 's' + rec.step
+            if (!map.has(k)) map.set(k, rec)
+          }
+        }
+        aqSessionUsageState.bySession.set(key, map)
+        aqSessionUsageState.fetchedAt.set(key, Date.now())
+        aqAnnounceSessionUsage()
+        return map
+      })
+      .catch(() => existing || null)
+      .finally(() => { aqSessionUsageState.pending.delete(key) })
+    aqSessionUsageState.pending.set(key, task)
+    return task
+  }
+  function useAgentQuotaUsageRecord(sessionId, data) {
+    const [, bump] = React.useState(0)
+    const key = aqUsageKey(sessionId)
+    const seq = data ? data.seq : undefined
+    const turn = data ? data.turn : undefined
+    const step = data ? data.step : undefined
+    React.useEffect(() => {
+      let alive = true
+      const update = () => { if (alive) bump((n) => n + 1) }
+      aqSessionUsageListeners.add(update)
+      if (key) {
+        const map = aqSessionUsageState.bySession.get(key)
+        const found = aqUsageRecordFromMap(map, { seq, turn, step })
+        if (!found) void aqLoadSessionUsage(sessionId, { force: !!map })
+      }
+      return () => { alive = false; aqSessionUsageListeners.delete(update) }
+    }, [key, sessionId, seq, turn, step])
+    const map = sessionId && key ? aqSessionUsageState.bySession.get(key) : null
+    return { record: aqUsageRecordFromMap(map, data), loaded: !!map }
+  }
+  function aqUsageStateFromEvent(event) {
+    if (!event || event.type !== 'assistant/message') return null
+    const usage = event.data && event.data.usage
+    const source = event.data && event.data.message && event.data.message.source
+    if (!usage || !source || source.kind !== 'model') return null
+    const n = (v) => { const x = Number(v); return Number.isFinite(x) && x > 0 ? x : 0 }
+    return {
+      seq: Number.isFinite(event.seq) ? event.seq : 0,
+      timestamp: Number.isSafeInteger(event.time) && event.time >= 0 ? event.time : 0,
+      turn: Number.isSafeInteger(event.data.turn) && event.data.turn >= 0 ? event.data.turn : undefined,
+      step: Number.isSafeInteger(event.data.step) && event.data.step >= 0 ? event.data.step : undefined,
+      provider: String(source.provider || ''),
+      model: String(source.model || '—'),
+      inputTokens: n(usage.inputTokens), outputTokens: n(usage.outputTokens),
+      cacheReadTokens: n(usage.cacheReadTokens), cacheWriteTokens: n(usage.cacheWriteTokens),
+      reasoningTokens: n(usage.reasoningTokens),
+    }
+  }
+  const agentQuotaUsageNodeDefinition = {
+    kind: 'agent-quota-usage',
+    target: 'chat',
+    match: (event) => {
+      if (!event || event.type !== 'assistant/message') return null
+      const usage = event.data && event.data.usage
+      const source = event.data && event.data.message && event.data.message.source
+      if (!usage || !source || source.kind !== 'model') return null
+      return { id: String(event.seq), role: 'start' }
+    },
+    start: (_context, match) => {
+      const state = aqUsageStateFromEvent(match && match.event)
+      if (!state) throw new Error('agent-quota-usage requires assistant/message usage')
+      return state
+    },
+    update: (context) => context.state,
+    publication: () => 'immediate',
+    buildViewNode: (context) => {
+      const state = context.state
+      if (state === undefined || state === null) return null
+      const location = context.start?.location ?? context.matches[0]?.location ?? { kind: 'unresolved' }
+      return { key: context.key, kind: 'agent-quota-usage', id: context.id, target: 'chat', anchorSeq: state.seq || context.start?.event.seq || 0, location, visibility: 'visible', groupTree: 'turn', data: state }
+    },
+  }
+  function AgentQuotaUsageNodeView(props) {
+    const node = props && props.node ? props.node : {}
+    const data = node.data || {}
+    const sessionId = (props && (props.sessionId || (props.session && props.session.id))) || ''
+    const { record, loaded } = useAgentQuotaUsageRecord(sessionId, data)
+    const input = Number(data.inputTokens) || 0
+    const cacheRead = Number(data.cacheReadTokens) || 0
+    const cacheWrite = Number(data.cacheWriteTokens) || 0
+    const output = Number(data.outputTokens) || 0
+    const total = input + cacheRead + cacheWrite + output
+    const model = (record && record.model) || data.model || '—'
+    const priced = !!(record && record.billingStatus === 'priced' && Number.isFinite(Number(record.cost)))
+    const peak = record && typeof record.peak === 'boolean' ? record.peak : null
+    const cur = (record && record.currency) || 'CNY'
+    const costTitle = record ? (priced ? '新额度插件账本按次计价：输入 ' + aqFmtMoney(record.costInput || 0, cur) + ' · 缓存 ' + aqFmtMoney(record.costCache || 0, cur) + ' · 输出 ' + aqFmtMoney(record.costOutput || 0, cur) + (record.billingRuleVersion ? ' · ' + record.billingRuleVersion : '') : (record.billingStatus === 'disabled' ? '计价规则已停用' : '该渠道/模型暂未计价')) : ''
+    const title = (Number.isInteger(data.turn) && Number.isInteger(data.step) ? '第 ' + data.turn + ' 轮 · 第 ' + data.step + ' 步 · ' : '') + '单次模型调用（' + (data.provider || '?') + '）' + (costTitle ? ' · ' + costTitle : '')
+    let costEl = null
+    if (record) {
+      if (priced) costEl = h('span', { className: 'cost', title: costTitle }, aqFmtMoney(record.cost, cur))
+      else costEl = h('span', { className: 'cost aq-unknown', title: costTitle }, record.billingStatus === 'disabled' ? '计价已停用' : '未计价')
+    } else costEl = h('span', { className: 'cost ' + (loaded ? 'aq-unknown' : 'aq-pending'), title: loaded ? '该次调用在新旧账本中均无逐条费用记录，仅显示会话事件里的 token' : '正在从新额度插件账本读取本次调用费用' }, loaded ? '费用未记录' : '计费查询中…')
+    const cache = cacheRead > 0 ? ' · 缓存 ' + aqFmtTok(cacheRead) : ''
+    return h('div', { className: 'aq-usage-row', 'data-agent-quota-usage-row': '1', 'data-usage-seq': String(data.seq), 'data-priced': record ? (priced ? '1' : '0') : '', role: 'note', 'aria-label': '单次模型调用用量与费用', title },
+      h('span', { className: 'model' }, model),
+      h('span', { title: '未缓存输入 ' + fmtTokens(input) + ' + 缓存写入 ' + fmtTokens(cacheWrite) + ' tokens' }, '↑ ' + aqFmtTok(input + cacheWrite) + cache),
+      h('span', { title: '输出 ' + fmtTokens(output) + ' tokens' }, '↓ ' + aqFmtTok(output)),
+      h('span', { title: '合计 ' + fmtTokens(total) + ' tokens' }, '∑ ' + aqFmtTok(total) + ' tok'),
+      peak !== null ? h('span', null, peak ? '峰时' : '谷时') : null,
+      costEl)
+  }
+  function aqRegisterUsageDefinition(scope) {
+    if (aqUsageDefinitionRegistered) return
+    try {
+      const events = scope && typeof scope.get === 'function'
+        ? (scope.get('uiConversation', false)?.events ?? scope.get('conversationEvents', false))
+        : null
+      if (!events || typeof events.register !== 'function') return
+      events.register(agentQuotaUsageNodeDefinition)
+      aqUsageDefinitionRegistered = true
+    } catch (e) { try { console.warn('[dsh-agent-quota] 注册单次用量节点定义失败：' + String((e && e.message) || e)) } catch { /* ignore */ } }
   }
 
   const api = {
@@ -3260,6 +3927,10 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
     deepseekPriceMode, deepseekPriceAvatar, resolveModelVendor, footerHealthyAvatar, resolveFooterAvatarVendor, summarizeCollapsed,
     paginateChannels, defaultPosition, resolveAnchoredLeft, anchorFromPosition, anchorFromStored,
     isOfficialFeeProvider, feeProviderInfo, activeSessionId, normalizeRoute, sameRoute, summarizeUsageRecords, fmtEstimate, readTakeoverLegacyFee,
+    AgentQuotaSessionCostBadge, SessionCostBadgeView, formatSessionCostBadge, normalizeSessionCostId, refreshSessionCosts,
+    AgentQuotaStatsWindow, AgentQuotaSessionStatsBar, AgentQuotaUsageNodeView, agentQuotaUsageNodeDefinition,
+    aqUsageStateFromEvent, aqFmtMoney, aqFmtTok, aqFmtTime, aqStatsUrl, aqSummaryMoney, aqSessionLabel, aqGroupLabel,
+    aqLoadSessionUsage, aqUsageRecordFromMap, aqFmtBarCost, aqFmtRate, aqStatsOptionsCache,
   }
   try { if (typeof window !== 'undefined') window.__AgentQuotaInternals = api } catch { /* ignore */ }
 
@@ -3279,6 +3950,13 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
             if (md) modelDirectoriesService = md
           } catch { /* 没有目录服务时由执行路由兜底 */ }
           ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overlay', id: 'agent-quota-rings', order: 60 }, AgentQuotaWidget))
+          ctx.slots.inject('conversation.session.header.actions', () => ctx.slots.register({ name: 'conversation.session.header.actions', id: 'agent-quota-session-cost', order: -5 }, AgentQuotaSessionCostBadge))
+          ctx.slots.inject('sidebar.session.row.trailing', () => ctx.slots.register({ name: 'sidebar.session.row.trailing', id: 'agent-quota-session-cost', order: 20 }, AgentQuotaSessionCostBadge))
+          // 输入区会话累计条（新插件自有数据源）。
+          // 用户明确要求撤下对话流逐次用量行：不注册 conversation.chat.node，也不注册相关事件定义。
+          try {
+            ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({ name: 'conversation.composer.dock', id: 'agent-quota-session-stats', order: 2 }, AgentQuotaSessionStatsBar))
+          } catch (e) { try { console.warn('[dsh-agent-quota] 输入区累计条席位注册失败：' + String((e && e.message) || e)) } catch { /* ignore */ } }
         },
       }
     },

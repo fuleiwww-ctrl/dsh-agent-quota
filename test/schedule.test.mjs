@@ -208,7 +208,7 @@ try {
   await new Promise((r) => setTimeout(r, 30))
 
   const peer = { signal: { aborted: false } }
-  check(routes.size === 8, '宿主集成保持 8 条精确路由（含三条独立计费接口）不回归')
+  check(routes.size === 12 && routes.has('/api/agent-quota/fee/statistics') && routes.has('/api/agent-quota/fee/breakdown') && routes.has('/api/agent-quota/fee/records'), '宿主集成保持 12 条精确路由（含历史统计与明细查询）不回归')
   check(hostWrites.length === 1 && hostSel.provider === 'openrouter' && hostSel.model === 'deepseek/deepseek-v4.1-flash-1214' && hostSel.reasoningEffort === 'high', '宿主在峰价时段启动自动切换默认模型到 OpenRouter High')
 
   const snapRes = await callPath(routes.get('/api/agent-quota/snapshot'), '/api/agent-quota/snapshot', { peer })

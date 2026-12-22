@@ -57,10 +57,12 @@ try {
   apply(ctx, { dataDir: dir })
   check(injectedServices.some((n) => Array.isArray(n) && n.length === 1 && n[0] === 'webServer'), '注入 webServer 服务')
   check(injectedServices.some((n) => Array.isArray(n) && n.length === 1 && n[0] === 'agentDefaultModel'), '注入 agentDefaultModel 服务')
-  check(routes.size === 8, '注册八个精确路由（含三条独立计费只读接口）')
-  check([...routes.values()].every((r) => r.kind === 'exact' && r.auth === 'required' && typeof r.handler === 'function'), '八条路由都要求宿主认证')
+  check(routes.size === 12, '注册十二个精确路由（含会话费用标记与统计查询等七条独立计费只读接口）')
+  check([...routes.values()].every((r) => r.kind === 'exact' && r.auth === 'required' && typeof r.handler === 'function'), '十二条路由都要求宿主认证')
   check(routes.has('/api/agent-quota/openrouter'), '注册 OpenRouter 只读状态路由')
   check(routes.has('/api/agent-quota/fee/balance') && routes.has('/api/agent-quota/fee/usage-summary') && routes.has('/api/agent-quota/fee/usage'), '注册独立计费余额/汇总/会话三条只读路由')
+  check(routes.has('/api/agent-quota/fee/session-costs'), '注册所有会话费用汇总只读路由供徽标兜底')
+  check(routes.has('/api/agent-quota/fee/statistics') && routes.has('/api/agent-quota/fee/breakdown') && routes.has('/api/agent-quota/fee/records'), '注册统计汇总、维度分组、分页明细三条只读查询路由')
   const ok = { host: 'localhost:61107', cookie: 'session=valid' }
   const get = (p, opts = {}) => call(routes.get(p), opts)
 
