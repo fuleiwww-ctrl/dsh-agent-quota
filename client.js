@@ -20,7 +20,7 @@
     return modelDirectoriesService
   }
   const CHANNELS = ['codex', 'antigravity', 'glm']
-  const EXTRA_CHANNELS = ['kimi', 'grok', 'qwen', 'deepseek']
+  const EXTRA_CHANNELS = ['kimi', 'grok', 'qwen', 'deepseek', 'opencode']
   const ALL_CHANNELS = [...CHANNELS, ...EXTRA_CHANNELS]
   const DEFAULT_ALERT = { light: 45, warn: 30, critical: 10 }
   const POS_KEY = 'dsh-agent-quota.pos.v1'
@@ -45,6 +45,7 @@
     grok: { name: 'Grok', alias: 'Grok', primary: '#ffd166', secondary: '#f3b73f', icon: 'grok', extra: true, supportsBudget: true, defaultCurrency: 'USD' },
     qwen: { name: '千问', alias: '通义千问', primary: '#6ea8ff', secondary: '#4d8df2', icon: 'qwen', extra: true, supportsBudget: false, defaultCurrency: 'CNY' },
     deepseek: { name: 'DeepSeek', alias: '大肥鱼', primary: '#57c7e8', secondary: '#34add4', icon: 'deepseek-quota', extra: true, supportsBudget: true, defaultCurrency: 'CNY' },
+    opencode: { name: 'OpenCode', alias: 'OpenCode', primary: '#7fe3c4', secondary: '#4fc9a8', icon: 'opencode', extra: true, supportsBudget: false, defaultCurrency: 'USD' },
   }
   const POOL_TONES = {
     self: { primary: '#63d8ff', secondary: '#3ec6f5', text: '#8ee4ff', glow: '#63d8ff' },
@@ -242,7 +243,15 @@ main.aq-card[data-agent-quota="1"] .aq-fee-badge-avatar{width:62px;height:62px;b
 .aq-chan[data-mood="depleted"] .aq-figure{filter:saturate(.78) brightness(.94)}
   .aq-name{font:700 14.85px/1.2 Arial,'Microsoft YaHei UI',sans-serif;color:#eef4ff;white-space:nowrap}
 .aq-statustext{font-size:10.5px;line-height:14px;color:#9fb0d0;white-space:nowrap;margin-top:-2px}
+.aq-chan[data-channel="opencode"] .aq-statustext{max-width:104px;overflow:hidden;text-overflow:ellipsis}
+/* OpenCode：底部按计费方式区分（Go 订阅制 / Zen API 按量），模型名单独一行，过长省略并保留完整 title。 */
+.aq-fee[data-opencode-mode="go"] .aq-fee-avatar{width:52px}
+.aq-oc-titlerow{display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap}
+.aq-oc-pill{margin-top:0!important;padding:2px 6px!important;font-size:10.5px!important;line-height:1.2!important;flex:none}
+.aq-oc-model{font-size:10.5px;line-height:14px;color:#9fb0d0;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
 .aq-flag{position:absolute;top:2px;right:-2px;font-size:10px;line-height:14px;padding:0 5px;border-radius:5px;background:rgba(36,28,18,.92);color:#ffc06f;border:1px solid rgba(255,192,111,.35);pointer-events:none;letter-spacing:.2px}
+/* OpenCode Go 的月额度不常驻画环：只在剩余低于 10% 时，以一枚贴在圆环外侧上方的小徽章提醒。 */
+.aq-month-badge{position:absolute;left:50%;top:-16px;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:999px;background:rgba(48,21,30,.96);border:1px solid rgba(253,132,150,.62);color:#ffd7dd;font:700 10px/1 'Segoe UI',Arial,'Microsoft YaHei UI',sans-serif;letter-spacing:.1px;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 1px 5px rgba(0,0,0,.42);pointer-events:none;user-select:none}
 /* 周额度临近重置提醒：仅真实有效且 0 < 剩余 <= 48h 时由数据驱动出现，纯展示不拦截点击 */
 .aq-reset-badge{--rem:#a8d8ff;display:inline-flex;align-items:center;gap:3px;height:19px;padding:0 5px 0 4px;border-radius:999px;background:rgba(10,21,38,.96);border:1px solid rgba(143,184,255,.48);color:#ecf5ff;font:700 11px/1 'Segoe UI',Arial,'Microsoft YaHei UI',sans-serif;letter-spacing:.1px;white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:0 1px 4px rgba(0,0,0,.34);pointer-events:none;user-select:none}
 .aq-reset-badge svg{display:block;width:10px;height:10px;flex:none;color:var(--rem)}
@@ -253,7 +262,8 @@ main.aq-card[data-agent-quota="1"] .aq-fee-badge-avatar{width:62px;height:62px;b
 .aq-reset-pin{position:absolute;right:-3px;bottom:7px;z-index:2}
 .aq-reset-cluster{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);display:flex;align-items:center;justify-content:flex-start;gap:3px;z-index:2;pointer-events:none}
 .aq-reset-badge.aq-reset-compact{gap:2px;height:17px;padding:0 5px 0 4px;font-size:10px}
-.aq-reset-dot{display:block;width:4px;height:4px;border-radius:50%;flex:none;background:var(--rem)}
+  .aq-reset-dot{display:block;width:4px;height:4px;border-radius:50%;flex:none;background:var(--rem)}
+  .aq-month-badge{top:-14px;height:16px;padding:0 5px;font-size:9.5px}
 /* Codex 重置卡临期提示：七天内的可用卡才显示，悬浮在余额插件上方，只展示不提供兑换入口。 */
 .aq-credit-notice{position:absolute;left:0;bottom:calc(100% + 8px);z-index:2;display:inline-flex;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 14px);padding:5px 10px 5px 9px;border-radius:999px;border:1px solid rgba(255,192,111,.55);background:linear-gradient(110deg,rgba(57,40,22,.98),rgba(40,29,21,.98));box-shadow:0 4px 14px rgba(0,0,0,.32);color:#ffe0a3;font:600 12px/1.4 'Segoe UI','Microsoft YaHei UI',sans-serif;letter-spacing:.15px;white-space:nowrap;pointer-events:none;user-select:none}
 .aq-credit-notice-dot{display:block;width:6px;height:6px;border-radius:50%;flex:none;background:#ffc56d;box-shadow:0 0 0 3px rgba(255,197,109,.14)}
@@ -714,6 +724,13 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
     }
     return out
   }
+  // 默认模型/路由调度已归 dsh-flash-pool 独占：提交设置前浅拷贝并剔除只读字段 defaultModelSchedule，
+  // 不修改调用方传入的本地 next 对象（服务端会保留其已持久化的原值）。
+  function settingsWritePayload(next) {
+    const payload = Object.assign({}, next && typeof next === 'object' ? next : {})
+    delete payload.defaultModelSchedule
+    return payload
+  }
   function resolveCli(settings, channel, ringId) {
     const g = sortTriple((settings && settings.alerts && settings.alerts.default) || DEFAULT_ALERT)
     const per = (settings && settings.alerts && settings.alerts[channel]) || {}
@@ -832,6 +849,9 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
   const OFFICIAL_FEE_PROVIDERS = ['deepseek-official', 'deepseek-account']
   const FEE_PROVIDERS = {
     openrouter: { kind: 'usage-cost', label: 'OpenRouter', badge: '预付费' },
+    opencode: { kind: 'usage-cost', label: 'OpenCode Zen', badge: 'API 按量' },
+    'opencode-zen': { kind: 'usage-cost', label: 'OpenCode Zen', badge: 'API 按量' },
+    'opencode-go': { kind: 'usage-cost', label: 'OpenCode Go', badge: '订阅制' },
     bigmodel: { kind: 'usage-cost', label: '智谱 BigModel', badge: '用量估算' },
     kimi: { kind: 'usage-cost', label: 'Kimi', badge: '用量估算' },
     'kimi-code': { kind: 'usage-cost', label: 'Kimi Code', badge: '用量估算' },
@@ -846,8 +866,35 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
     siliconflow: { kind: 'usage-cost', label: '硅基流动', badge: '用量估算' },
   }
   function isOfficialFeeProvider(provider) { return OFFICIAL_FEE_PROVIDERS.includes(provider) }
+  function isOpenCodeGoProvider(provider) { return /^opencode[-_]go(?:$|[-_:/.])/i.test(String(provider || '').trim()) }
+  function isOpenCodeProvider(provider) { return /^opencode(?:$|[-_:/.])/i.test(String(provider || '').trim()) }
+  function isOpenCodeSubscription(data) {
+    if (!data || typeof data !== 'object') return false
+    if (data.billingMode === 'subscription') return true
+    if (data.billingMode === 'api') return false
+    if (data.planType === 'opencode-go') return true
+    return Array.isArray(data.detectedVia) && data.detectedVia.some((x) => /OPENCODE_GO|opencode[-_]?go/i.test(String(x || '')))
+  }
+  function openCodeUsedPercent(ring) {
+    if (!ring || typeof ring !== 'object') return null
+    const used = ring.usedPercent == null ? NaN : Number(ring.usedPercent)
+    if (Number.isFinite(used)) return clamp(used, 0, 100)
+    const rem = ring.remainingPercent == null ? NaN : Number(ring.remainingPercent)
+    return Number.isFinite(rem) ? clamp(100 - rem, 0, 100) : null
+  }
+  const OPENCODE_MONTHLY_RING_ID = 'opencode-monthly'
+  const OPENCODE_MONTHLY_BADGE_BELOW = 10
+  /** 月额度不常驻展示；仅剩余严格低于 10%（0 也显示）时返回圈外小徽章。 */
+  function openCodeMonthlyBadge(ring) {
+    if (!ring || typeof ring !== 'object' || ring.id !== OPENCODE_MONTHLY_RING_ID || ring.disabled === true) return null
+    const remaining = parseQuotaPercent(ring.remainingPercent)
+    if (remaining === null || remaining >= OPENCODE_MONTHLY_BADGE_BELOW) return null
+    return { text: '月：' + fmtPct(remaining), percent: remaining }
+  }
   function feeProviderInfo(provider) {
     const id = String(provider || '')
+    if (isOpenCodeGoProvider(id)) return { id, kind: 'usage-cost', label: 'OpenCode Go', badge: '订阅制' }
+    if (isOpenCodeProvider(id)) return { id, kind: 'usage-cost', label: 'OpenCode Zen', badge: 'API 按量' }
     if (FEE_PROVIDERS[id]) return { id, ...FEE_PROVIDERS[id] }
     const ch = resolveProviderCharacter(id)
     if (ch && CHANNEL_STYLE[ch]) return { id, kind: 'usage-cost', label: CHANNEL_STYLE[ch].name, badge: '用量估算' }
@@ -945,6 +992,7 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
     if (matchProviderPrefix(lower, ['grok', 'xai', 'x-ai']) || lower === 'x.ai') return 'grok'
     if (matchProviderPrefix(lower, ['qwen', 'dashscope', 'tongyi', 'bailian', 'aliyun-bailian', 'alibaba-bailian'])) return 'qwen'
     if (matchProviderPrefix(lower, ['deepseek'])) return 'deepseek'
+    if (matchProviderPrefix(lower, ['opencode'])) return 'opencode'
     if (matchProviderPrefix(lower, ['codex', 'openai-codex'])) return 'codex'
     if (matchProviderPrefix(lower, ['antigravity', 'gemini'])) return 'antigravity'
     if (matchProviderPrefix(lower, ['claude', 'anthropic'])) return 'claude'
@@ -988,9 +1036,11 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
   /** 模型厂商对应的“健康”角色图：新四家用 ai-quota-24-v3 原生 healthy，原有四家用 v8 healthy。 */
   function footerHealthyAvatar(vendor) {
     if (typeof vendor !== 'string' || !vendor) return ''
-    const candidate = typeof PROVIDER_CHIBI_ART === 'object' && PROVIDER_CHIBI_ART ? PROVIDER_CHIBI_ART[vendor] : null
+    // OpenCode 没有自己的角色美术：其接入的模型家族优先（deepseek 路由已由 resolveFooterAvatarVendor 解析），未知模型退回小鲸鱼。
+    const key = vendor === 'opencode' ? 'deepseek' : vendor
+    const candidate = typeof PROVIDER_CHIBI_ART === 'object' && PROVIDER_CHIBI_ART ? PROVIDER_CHIBI_ART[key] : null
     if (candidate && typeof candidate.healthy === 'string' && candidate.healthy) return candidate.healthy
-    const legacy = CHIBI_ART && typeof CHIBI_ART[vendor] === 'object' ? CHIBI_ART[vendor] : null
+    const legacy = CHIBI_ART && typeof CHIBI_ART[key] === 'object' ? CHIBI_ART[key] : null
     if (legacy && typeof legacy.healthy === 'string' && legacy.healthy) return legacy.healthy
     return ''
   }
@@ -1005,7 +1055,7 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
   }
   /** 按统一档位（healthy/calm/strained/exhausted/critical/depleted/unknown）取新四家角色图。 */
   function providerAvatar(character, tier) {
-    const key = character === 'deepseek-quota' ? 'deepseek' : character
+    const key = character === 'deepseek-quota' || character === 'opencode' ? 'deepseek' : character
     if (typeof PROVIDER_CHIBI_ART !== 'object' || !PROVIDER_CHIBI_ART || !PROVIDER_CHIBI_ART[key]) return ''
     return providerAvatarByNativeState(key, providerArtState(tier))
   }
@@ -1022,7 +1072,7 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
   }
   function chibiAvatar(kind, mood) {
     if (kind === 'deepseek') return (typeof DEEPSEEK_PRICE_ART === 'object' && DEEPSEEK_PRICE_ART && DEEPSEEK_PRICE_ART.neutral) || ''
-    if (kind === 'deepseek-quota' || kind === 'kimi' || kind === 'grok' || kind === 'qwen') {
+    if (kind === 'deepseek-quota' || kind === 'opencode' || kind === 'kimi' || kind === 'grok' || kind === 'qwen') {
       return providerAvatar(kind, mood)
     }
     const key = { dragon: 'codex', cat: 'antigravity', fox: 'glm', claude: 'claude' }[kind] || kind
@@ -1043,6 +1093,15 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
   function extraChannelSubtitle(ch) {
     if (!ch) return ''
     if (!ch.detected && ch.source !== 'demo') return '未检测到凭据 · 需配置后读取'
+    if (ch.id === 'opencode') {
+      if (isOpenCodeSubscription(ch)) {
+        const r5 = (ch.rings || []).find((r) => r && r.id === 'opencode-5h')
+        const used = r5 && Number.isFinite(Number(r5.usedPercent)) ? Number(r5.usedPercent) : null
+        if (used != null) return '订阅制 · Go · 5h 已用 ' + fmtPct(used) + (ch.quality === 'stale' ? '（旧值）' : '')
+        return '订阅制 · Go · ' + (ch.reason || STATE_TEXT[ch.state] || '读取中')
+      }
+      return 'API 按量计费 · Zen'
+    }
     const ring = Array.isArray(ch.rings) && ch.rings[0] ? ch.rings[0] : null
     if (ch.dataMode === 'quota' && ring && ring.remainingPercent != null) {
       return (ch.planType === 'kimi-code' ? 'Kimi Code · ' : '') + '已接入 · 剩 ' + fmtPct(ring.remainingPercent)
@@ -1502,6 +1561,9 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
     const [editSched, setEditSched] = React.useState(false)
     const sched = (settings && settings.defaultModelSchedule) || clientDefaultModelSchedule()
     const schedOn = sched.enabled !== false
+    // 只读调度视图：峰谷/默认模型由 dsh-flash-pool 独占，服务端 readOnly 时只展示时段与宿主当前选择；
+    // 旧版后端（无 readOnly 字段）与离线 demo 保留原交互。
+    const schedReadOnly = scheduleStatus ? scheduleStatus.readOnly === true : !demo
     const order = settings.order
     const move = (id, dir) => onMutate((s) => {
       const i = s.order.indexOf(id), j = i + dir
@@ -1558,56 +1620,72 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
     return h('div', { className: 'aq-settings', onClick: (e) => e.stopPropagation(), onPointerDown: (e) => e.stopPropagation(), onContextMenu: (e) => e.stopPropagation() },
       h('div', { className: 'aq-settings-scroll' },
         h('div', { className: 'aq-sec' }, '新会话峰谷默认模型'),
-        h('div', { className: 'aq-sched-box' },
-          h('div', { className: 'aq-setrow' },
-            h('button', {
-              type: 'button', className: 'aq-check' + (schedOn ? ' on' : ''),
-              title: schedOn ? '点击关闭峰谷自动切换' : '点击开启峰谷自动切换',
-              onClick: () => onMutate((s) => {
-                s.defaultModelSchedule = Object.assign({}, clientDefaultModelSchedule(), s.defaultModelSchedule || {}, { enabled: !schedOn })
-              }),
-            }, h('svg', { width: 10, height: 10, viewBox: '0 0 10 10' }, h('path', { d: 'M1.6 5.2 L4 7.4 L8.4 2.6', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }))),
-            h('span', { className: 'aq-nm' }, '按官方峰谷自动切换新会话默认模型'),
-            h('button', { type: 'button', className: 'aq-chip' + (editSched ? ' on' : ''), onClick: () => setEditSched((v) => !v) }, editSched ? '收起映射' : '编辑映射')
-          ),
-          h('div', { className: 'aq-sched-meta' },
-            h('span', null, '当前时段：', h('b', null, scheduleStatus ? (scheduleStatus.isPeak ? '峰价' : '谷价') : (isPeak(Date.now()) ? '峰价' : '谷价'))),
-            scheduleStatus && scheduleStatus.nextTransitionAt ? h('span', null, '下次切换：', h('b', null, fmtNextTime(scheduleStatus.nextTransitionAt))) : null,
-            scheduleStatus && scheduleStatus.currentSelection ? h('span', null, '宿主默认：', h('b', null, fmtSel(scheduleStatus.currentSelection))) : null,
-            scheduleStatus ? h('span', null, '状态：', h('b', { style: { color: scheduleStatus.lastError ? '#ff9db0' : scheduleStatus.manualOverride ? '#ffd58e' : scheduleStatus.inSync ? '#7df3cb' : '#b8d0ef' } },
-              !schedOn ? '已暂停'
-                : !scheduleStatus.serviceBound ? '未连接宿主默认服务'
-                : scheduleStatus.lastError ? ('异常 · ' + scheduleStatus.lastError)
-                : scheduleStatus.manualOverride ? '已被手动覆盖（下个边界恢复）'
-                : scheduleStatus.inSync ? '已同步' : '待同步')) : null
-          ),
-          h('div', { className: 'aq-sched-meta' },
-            h('span', null, '谷价 → ', h('b', null, fmtSel(sched.valleyModel))),
-            h('span', null, '峰价 → ', h('b', null, fmtSel(sched.peakModel)))
-          ),
-          editSched && h(React.Fragment, null,
-            h(ScheduleEditorRow, {
-              label: '谷价', model: sched.valleyModel,
-              onCommit: (nextM) => onMutate((s) => { s.defaultModelSchedule = Object.assign({}, clientDefaultModelSchedule(), s.defaultModelSchedule || {}, { valleyModel: nextM }) }),
-            }),
-            h(ScheduleEditorRow, {
-              label: '峰价', model: sched.peakModel,
-              onCommit: (nextM) => onMutate((s) => { s.defaultModelSchedule = Object.assign({}, clientDefaultModelSchedule(), s.defaultModelSchedule || {}, { peakModel: nextM }) }),
-            }),
-            h('div', { className: 'aq-setrow' },
-              h('button', {
-                type: 'button', className: 'aq-check' + (sched.enforceOnDrift ? ' on' : ''),
-                title: '勾选后若同一时段内被其他会话改写全局默认，巡检时自动拉回当前时段默认',
-                onClick: () => onMutate((s) => { s.defaultModelSchedule = Object.assign({}, clientDefaultModelSchedule(), s.defaultModelSchedule || {}, { enforceOnDrift: !sched.enforceOnDrift }) }),
-              }, h('svg', { width: 10, height: 10, viewBox: '0 0 10 10' }, h('path', { d: 'M1.6 5.2 L4 7.4 L8.4 2.6', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }))),
-              h('span', { className: 'aq-nm', style: { fontSize: '11px' } }, '被手动改写时自动拉回（默认仅在启动与时段边界切换）')
-            )
-          ),
-          !demo && onScheduleAction && h('div', { className: 'aq-sched-btns' },
-            h('button', { type: 'button', className: 'aq-chip', onClick: () => onScheduleAction('applyNow') }, '立即按当前时段同步'),
-            h('button', { type: 'button', className: 'aq-chip', onClick: () => onScheduleAction('disableAndRestore') }, '关闭并恢复官方默认')
-          ),
-          h('div', { className: 'aq-hint', style: { marginTop: 0 } }, '仅影响新会话默认模型，不改变或中断已有/进行中会话；OpenRouter Fireworks 锁定保持有效。')
+        h('div', { className: 'aq-sched-box', 'data-schedule-readonly': schedReadOnly ? '1' : undefined },
+          schedReadOnly
+            ? h(React.Fragment, null,
+                h('div', { className: 'aq-sched-meta' },
+                  h('span', null, '当前时段：', h('b', null, scheduleStatus && typeof scheduleStatus.isPeak === 'boolean' ? (scheduleStatus.isPeak ? '峰价' : '谷价') : (isPeak(Date.now()) ? '峰价' : '谷价'))),
+                  scheduleStatus && scheduleStatus.nextTransitionAt ? h('span', null, '下次切换：', h('b', null, fmtNextTime(scheduleStatus.nextTransitionAt))) : null
+                ),
+                h('div', { className: 'aq-sched-meta' },
+                  scheduleStatus && scheduleStatus.currentSelection
+                    ? h('span', null, '宿主当前默认：', h('b', null, fmtSel(scheduleStatus.currentSelection)))
+                    : h('span', null, '宿主当前默认：', h('b', null, scheduleStatus && scheduleStatus.serviceBound === false ? '未连接宿主默认服务' : '暂无宿主选择信息'))
+                ),
+                h('div', { className: 'aq-hint', 'data-schedule-readonly-hint': '1', style: { marginTop: 0 } },
+                  '峰谷时段与默认模型由 dsh-flash-pool 管理，agent-quota 只读展示当前时段与宿主当前选择，不提供开关、映射编辑、立即同步或关闭恢复操作。')
+              )
+            : h(React.Fragment, null,
+                h('div', { className: 'aq-setrow' },
+                  h('button', {
+                    type: 'button', className: 'aq-check' + (schedOn ? ' on' : ''),
+                    title: schedOn ? '点击关闭峰谷自动切换' : '点击开启峰谷自动切换',
+                    onClick: () => onMutate((s) => {
+                      s.defaultModelSchedule = Object.assign({}, clientDefaultModelSchedule(), s.defaultModelSchedule || {}, { enabled: !schedOn })
+                    }),
+                  }, h('svg', { width: 10, height: 10, viewBox: '0 0 10 10' }, h('path', { d: 'M1.6 5.2 L4 7.4 L8.4 2.6', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }))),
+                  h('span', { className: 'aq-nm' }, '按官方峰谷自动切换新会话默认模型'),
+                  h('button', { type: 'button', className: 'aq-chip' + (editSched ? ' on' : ''), onClick: () => setEditSched((v) => !v) }, editSched ? '收起映射' : '编辑映射')
+                ),
+                h('div', { className: 'aq-sched-meta' },
+                  h('span', null, '当前时段：', h('b', null, scheduleStatus ? (scheduleStatus.isPeak ? '峰价' : '谷价') : (isPeak(Date.now()) ? '峰价' : '谷价'))),
+                  scheduleStatus && scheduleStatus.nextTransitionAt ? h('span', null, '下次切换：', h('b', null, fmtNextTime(scheduleStatus.nextTransitionAt))) : null,
+                  scheduleStatus && scheduleStatus.currentSelection ? h('span', null, '宿主默认：', h('b', null, fmtSel(scheduleStatus.currentSelection))) : null,
+                  scheduleStatus ? h('span', null, '状态：', h('b', { style: { color: scheduleStatus.lastError ? '#ff9db0' : scheduleStatus.manualOverride ? '#ffd58e' : scheduleStatus.inSync ? '#7df3cb' : '#b8d0ef' } },
+                    !schedOn ? '已暂停'
+                      : !scheduleStatus.serviceBound ? '未连接宿主默认服务'
+                      : scheduleStatus.lastError ? ('异常 · ' + scheduleStatus.lastError)
+                      : scheduleStatus.manualOverride ? '已被手动覆盖（下个边界恢复）'
+                      : scheduleStatus.inSync ? '已同步' : '待同步')) : null
+                ),
+                h('div', { className: 'aq-sched-meta' },
+                  h('span', null, '谷价 → ', h('b', null, fmtSel(sched.valleyModel))),
+                  h('span', null, '峰价 → ', h('b', null, fmtSel(sched.peakModel)))
+                ),
+                editSched && h(React.Fragment, null,
+                  h(ScheduleEditorRow, {
+                    label: '谷价', model: sched.valleyModel,
+                    onCommit: (nextM) => onMutate((s) => { s.defaultModelSchedule = Object.assign({}, clientDefaultModelSchedule(), s.defaultModelSchedule || {}, { valleyModel: nextM }) }),
+                  }),
+                  h(ScheduleEditorRow, {
+                    label: '峰价', model: sched.peakModel,
+                    onCommit: (nextM) => onMutate((s) => { s.defaultModelSchedule = Object.assign({}, clientDefaultModelSchedule(), s.defaultModelSchedule || {}, { peakModel: nextM }) }),
+                  }),
+                  h('div', { className: 'aq-setrow' },
+                    h('button', {
+                      type: 'button', className: 'aq-check' + (sched.enforceOnDrift ? ' on' : ''),
+                      title: '勾选后若同一时段内被其他会话改写全局默认，巡检时自动拉回当前时段默认',
+                      onClick: () => onMutate((s) => { s.defaultModelSchedule = Object.assign({}, clientDefaultModelSchedule(), s.defaultModelSchedule || {}, { enforceOnDrift: !sched.enforceOnDrift }) }),
+                    }, h('svg', { width: 10, height: 10, viewBox: '0 0 10 10' }, h('path', { d: 'M1.6 5.2 L4 7.4 L8.4 2.6', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' }))),
+                    h('span', { className: 'aq-nm', style: { fontSize: '11px' } }, '被手动改写时自动拉回（默认仅在启动与时段边界切换）')
+                  )
+                ),
+                !demo && onScheduleAction && h('div', { className: 'aq-sched-btns' },
+                  h('button', { type: 'button', className: 'aq-chip', onClick: () => onScheduleAction('applyNow') }, '立即按当前时段同步'),
+                  h('button', { type: 'button', className: 'aq-chip', onClick: () => onScheduleAction('disableAndRestore') }, '关闭并恢复官方默认')
+                ),
+                h('div', { className: 'aq-hint', style: { marginTop: 0 } }, '仅影响新会话默认模型，不改变或中断已有/进行中会话；OpenRouter Fireworks 锁定保持有效。')
+              )
         ),
         h('div', { className: 'aq-sec' }, '显示渠道与顺序'),
         channelRows,
@@ -1697,9 +1775,11 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
   }
 
   // ---------- 悬停/点击详情浮层 ----------
-  function TipBlock({ ch, side, settings, now, demo, posStyle }) {
+  function TipBlock({ ch, side, settings, now, demo, posStyle, route }) {
     const st = CHANNEL_STYLE[ch.id]
-    const rings = ch.rings || []
+    const rawRings = ch.rings || []
+    // OpenCode 月额度不再列入常规明细；低额提醒由仪表圆环外的独立小徽章承担。
+    const rings = ch.id === 'opencode' ? rawRings.filter((r) => !r || r.id !== OPENCODE_MONTHLY_RING_ID) : rawRings
     const grouped = !!(ch.pools && ch.pools.length && rings.length)
     const tone = poolTone(ch.id, side)
     const head = h('div', { className: 'aq-tip-head' },
@@ -1721,6 +1801,11 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
         else topVal = amtText
       } else if (ring.kind === 'connectivity') {
         topVal = ring.connected ? ('已连通' + (Number.isFinite(Number(ring.modelCount)) ? ' · ' + ring.modelCount + ' 模型' : '')) : '未连通'
+      } else if (ring.kind === 'api-billing') {
+        topVal = 'API 按量计费'
+      } else if (ch.id === 'opencode' && ring.remainingPercent !== null && ring.remainingPercent !== undefined) {
+        const used = openCodeUsedPercent(ring)
+        topVal = '已用：' + fmtPct(used) + '（剩余 ' + fmtPct(ring.remainingPercent) + '）'
       } else if (ring.remainingPercent !== null && ring.remainingPercent !== undefined) {
         topVal = '剩余：' + fmtPct(ring.remainingPercent)
       }
@@ -1751,6 +1836,8 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
             h('span', { className: 'aq-tip-k' }, '可用系列'),
             h('span', { className: 'aq-tip-v' }, ring.families.join(' / '))))
         }
+      } else if (ring.kind === 'api-billing') {
+        lines.push(h('div', { className: 'aq-tip-note', key: 'apibill' }, '按实际调用量从账户余额扣费，没有订阅制的 5 小时 / 周 / 月窗口限额。'))
       } else if (ring.unit === 'credits' || ring.remainingAmount !== undefined || ring.totalAmount !== undefined) {
         lines.push(h('div', { className: 'aq-tip-line', key: 'cred' },
           h('span', { className: 'aq-tip-k' }, 'Credits 余额'),
@@ -1789,6 +1876,16 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
     }
 
     const body = []
+    if (ch.id === 'opencode' && rawRings.length) {
+      const sub = isOpenCodeSubscription(ch)
+      const ocModel = route && isOpenCodeProvider(route.provider) && route.model ? String(route.model) : ''
+      body.push(h('div', { className: 'aq-tip-line', key: 'oc-billing' },
+        h('span', { className: 'aq-tip-k' }, '计费方式'),
+        h('span', { className: 'aq-tip-v' }, sub ? '订阅制（Go · 按窗口限额，不按本会话金额计费）' : 'API 按量（Zen · 无订阅窗口）')))
+      body.push(h('div', { className: 'aq-tip-line', key: 'oc-model' },
+        h('span', { className: 'aq-tip-k' }, '当前模型'),
+        h('span', { className: 'aq-tip-v' }, ocModel || '—')))
+    }
     if (!rings.length) {
       body.push(h('div', { className: 'aq-tip-note ' + (ch.quality === 'error' || ch.state === 'unauthenticated' ? 'aq-tip-warn' : ''), key: 'nodata' }, ch.reason || STATE_TEXT[ch.state] || '暂无数据'))
     } else if (grouped) {
@@ -1912,7 +2009,7 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
     )
   }
 
-  function Gauge({ ch, side, settings, now, demo, onRefresh, refreshing, menuOpen, layout, slot, onSwitch, switchOpen }) {
+  function Gauge({ ch, side, settings, now, demo, onRefresh, refreshing, menuOpen, layout, slot, onSwitch, switchOpen, route }) {
     const st = CHANNEL_STYLE[ch.id]
     const name = side ? (side === 'self' ? 'Gemini' : 'Claude') : st.name
     const icon = side === 'external' ? 'claude' : st.icon
@@ -1937,22 +2034,41 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
       return () => window.removeEventListener('resize', hide)
     }, [])
 
-    const sortedRings = [...(ch.rings || [])].sort((a, b) => Number(a.kind === 'long') - Number(b.kind === 'long'))
+    const allSortedRings = [...(ch.rings || [])].sort((a, b) => Number(a.kind === 'long') - Number(b.kind === 'long'))
+    // OpenCode 月额度不进圆环：常规只画 5 小时与周两个窗口；月额度低于 10% 时单独给圈外小徽章。
+    const sortedRings = ch.id === 'opencode' ? allSortedRings.filter((r) => !r || r.id !== OPENCODE_MONTHLY_RING_ID) : allSortedRings
+    const monthBadge = ch.id === 'opencode' && isOpenCodeSubscription(ch)
+      ? openCodeMonthlyBadge(allSortedRings.find((r) => r && r.id === OPENCODE_MONTHLY_RING_ID))
+      : null
     const tone = poolTone(ch.id, side)
-    const evalRes = evaluateRings(sortedRings, ch.id, settings, tone.primary)
+    // 六档状态仍参考全部官方窗口，月额度很低时头像照常进入预警档；只是圆环本身不再画它。
+    const evalRes = evaluateRings(allSortedRings, ch.id, settings, tone.primary)
     const mood = evalRes.mood
-    const dimmed = ch.quality === 'stale' || mood === 'unknown'
+    const primaryRing = sortedRings[0] || null
+    const isAmountOnly = !!(primaryRing && primaryRing.kind === 'balance' && primaryRing.percentBasis === 'amount-only')
+    const isConnectivityOnly = !!(primaryRing && primaryRing.kind === 'connectivity')
+    const isApiBilling = !!(primaryRing && primaryRing.kind === 'api-billing')
+    // 余额为正或已确认 API 按量，都是正常可用的接入，不能因没有百分比而画灰或压暗。
+    const activeUnquantified = !!(ch.quality !== 'stale' && (isApiBilling || (isAmountOnly && Number(primaryRing.balanceAmount) > 0)))
+    const dimmed = ch.quality === 'stale' || (mood === 'unknown' && !activeUnquantified)
+    const visualMood = activeUnquantified && mood === 'unknown' ? 'calm' : mood
     const tracks = []
     const arcs = []
 
       evalRes.rings.forEach(({ ring, level, isInner, color }) => {
+        if (!sortedRings.includes(ring)) return
+        // OpenCode Go 常规只有 5 小时(外环) → 周(内环)；月额度仅以圈外低余额徽章出现。
         const r = isInner ? 42.5 : 50
         const strokeWidth = isInner ? 3.6 : 6
         const paused = ring.disabled === true
-        const unquantified = (ring.kind === 'connectivity') || (ring.kind === 'balance' && ring.percentBasis === 'amount-only')
+        const unquantified = (ring.kind === 'connectivity') || (ring.kind === 'api-billing') || (ring.kind === 'balance' && ring.percentBasis === 'amount-only')
+        const lit = unquantified && activeUnquantified && (ring.kind === 'api-billing' || ring.kind === 'balance')
         tracks.push(h('circle', {
-          key: 't-' + ring.id, cx: 54, cy: 54, r, fill: 'none', stroke: (paused || unquantified) ? UNKNOWN_TRACK_COLOR : TRACK_COLOR, strokeWidth: unquantified ? 3.2 : strokeWidth,
-          strokeDasharray: paused ? '2.5 5' : unquantified ? '3 6' : undefined,
+          key: 't-' + ring.id, cx: 54, cy: 54, r, fill: 'none',
+          stroke: paused ? UNKNOWN_TRACK_COLOR : unquantified ? (lit ? tone.primary : UNKNOWN_TRACK_COLOR) : TRACK_COLOR,
+          strokeWidth: lit ? 5.5 : unquantified ? 3.2 : strokeWidth,
+          strokeDasharray: paused ? '2.5 5' : unquantified && !lit ? '3 6' : undefined,
+          opacity: dimmed ? 0.48 : 1,
         }))
         const pct = Number(ring.remainingPercent)
         // 0% 绝不画余量弧，只留暗轨，防止圆头假阳性；纯金额无预算与仅连通性也不画假百分比弧
@@ -1972,31 +2088,33 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
     const poolResetHint = side && layout === 'vertical' ? weeklyResetReminders({ ...ch, rings: sortedRings }, now)[0] : null
     const ringResetHint = singleResetHint || poolResetHint
     const hasReserve = ch.id === 'codex' && sortedRings[0] && sortedRings[0].remainingPercent != null && ch.reservePercent > 0 && ch.reservePercent < 100
-    const primaryRing = sortedRings[0] || null
-    const isAmountOnly = !!(primaryRing && primaryRing.kind === 'balance' && primaryRing.percentBasis === 'amount-only')
-    const isConnectivityOnly = !!(primaryRing && primaryRing.kind === 'connectivity')
-    const flag = ch.quality === 'stale' ? '过期' : ch.state === 'loading' ? '读取中' : (mood === 'unknown' && sortedRings.length && ch.quality !== 'manual' && !isAmountOnly && !isConnectivityOnly ? '未知' : null)
+    const flag = ch.quality === 'stale' ? '过期' : ch.state === 'loading' ? '读取中' : (mood === 'unknown' && sortedRings.length && ch.quality !== 'manual' && !isAmountOnly && !isConnectivityOnly && !isApiBilling ? '未知' : null)
     const isV3Char = EXTRA_CHANNELS.includes(ch.id)
-    const avatarSrc = chibiAvatar(icon, mood === 'unknown' ? (isV3Char ? 'unknown' : 'calm') : mood)
+    const avatarSrc = chibiAvatar(icon, visualMood === 'unknown' ? (isV3Char ? 'unknown' : 'calm') : visualMood)
     const artKey = isV3Char
-      ? (ch.id + '-' + (mood === 'unknown' ? 'unknown' : providerArtState(mood)))
-      : (icon + '-' + (mood === 'unknown' ? 'unknown' : artState(mood)))
-    const statusLine = !sortedRings.length
+      ? (ch.id + '-' + (visualMood === 'unknown' ? 'unknown' : providerArtState(visualMood)))
+      : (icon + '-' + (visualMood === 'unknown' ? 'unknown' : artState(visualMood)))
+    // 订阅制仪表只保留圆环与渠道名；按量接入像官方余额一样显示真实金额，读不到金额时才明确显示计费方式。
+    const statusLine = !allSortedRings.length
       ? (STATE_TEXT[ch.state] || '暂无数据')
       : isAmountOnly
         ? fmtCompactAmount(primaryRing.balanceAmount, primaryRing.currency)
+        : isApiBilling
+          ? 'API 按量'
         : isConnectivityOnly
           ? (primaryRing.connected ? '已接入' : '未连通')
           : null
-    const moodAria = MOOD_LABEL[mood]
+    const moodAria = activeUnquantified
+      ? statusLine + (ch.quality === 'stale' ? '（已过期旧值）' : '')
+      : MOOD_LABEL[mood]
       ? (isV3Char ? (PROVIDER_STATE_LABEL[providerArtState(mood)] || MOOD_LABEL[mood]) : MOOD_LABEL[mood]) + (ch.quality === 'stale' ? '（已过期旧值）' : '')
       : (statusLine || STATE_TEXT[ch.state] || '未知')
 
     return h('div', {
       ref: rootRef, className: 'aq-chan', role: 'button', tabIndex: 0, 'aria-busy': refreshing,
-      'data-channel': ch.id, 'data-pool': side || undefined, 'data-slot': slot !== undefined ? slot : undefined, 'data-mood': mood, 'data-level': evalRes.worst, 'data-quality': ch.quality,
-      style: { '--hue': dimmed ? 'transparent' : evalRes.haloColor },
-      'aria-label': name + ' · ' + moodAria + (onSwitch ? '，点击切换此位置的显示来源' : '，点击刷新 ' + st.name),
+      'data-channel': ch.id, 'data-pool': side || undefined, 'data-slot': slot !== undefined ? slot : undefined, 'data-mood': visualMood, 'data-level': evalRes.worst, 'data-quality': ch.quality,
+      style: { '--hue': dimmed ? 'transparent' : activeUnquantified ? tone.primary : evalRes.haloColor },
+      'aria-label': name + ' · ' + moodAria + (monthBadge ? '，月额度剩余 ' + fmtPct(monthBadge.percent) + '%，低于 10%' : '') + (onSwitch ? '，点击切换此位置的显示来源' : '，点击刷新 ' + st.name),
       'aria-haspopup': onSwitch ? 'menu' : undefined, 'aria-expanded': onSwitch ? !!switchOpen : undefined,
       onClick: (e) => {
         e.stopPropagation()
@@ -2031,14 +2149,15 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
         avatarSrc && h('img', {
           className: (side ? 'aq-figure aq-pool-avatar' : 'aq-figure') + ' aq-figure-img',
           src: avatarSrc, alt: '', draggable: false, 'aria-hidden': true,
-          'data-art': artKey, 'data-mood': mood, 'data-pool-mood': side ? mood : undefined,
+          'data-art': artKey, 'data-mood': visualMood, 'data-pool-mood': side ? visualMood : undefined,
         }),
         flag && h('span', { className: 'aq-flag' }, flag),
+        monthBadge && h('span', { className: 'aq-month-badge', 'data-month-badge': monthBadge.percent, 'aria-hidden': true }, monthBadge.text),
         ringResetHint && resetBadgeNode(ringResetHint, 'aq-reset-pin')
       ),
       h('div', { className: 'aq-name' }, name),
-      statusLine && h('div', { className: 'aq-statustext', style: { color: !sortedRings.length ? STATE_COLOR[ch.state] : (isAmountOnly ? tone.primary : '#9fb0d0') } }, statusLine),
-      tip && !menuOpen && !switchOpen && h(TipBlock, { ch, side, settings, now, demo, posStyle: tip })
+      statusLine && h('div', { className: 'aq-statustext', title: statusLine, style: { color: !sortedRings.length ? STATE_COLOR[ch.state] : (activeUnquantified ? tone.primary : '#9fb0d0') } }, statusLine),
+      tip && !menuOpen && !switchOpen && h(TipBlock, { ch, side, settings, now, demo, posStyle: tip, route })
     )
   }
 
@@ -2106,6 +2225,80 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
     if (!isOfficial) {
       // 非官方渠道（OpenRouter 等）：展示本会话估算费用 + 用量 + 请求数。
       // 只认属于「当前渠道 + 当前会话」的费用对象；别家的旧值或加载中的空壳一律当没数据，绝不挂到新品牌下面。
+      if (isOpenCodeGoProvider(providerId)) {
+        // OpenCode Go 是订阅制：官方只给 5 小时 / 周 / 月窗口的使用百分比，没有「本会话金额」这个口径。
+        // 这栏的左侧同时交代计费方式与当前模型；三个窗口的剩余圆弧与详情在上方 OpenCode 仪表里。
+        const ocCh = Array.isArray(allChannels) ? allChannels.find((c) => c && c.id === 'opencode') : null
+        const ocRings = ocCh && Array.isArray(ocCh.rings) ? ocCh.rings : []
+        const ring5h = ocRings.find((r) => r && r.id === 'opencode-5h') || ocRings.find((r) => r && r.kind === 'short') || null
+        const ringWeek = ocRings.find((r) => r && r.id === 'opencode-weekly') || null
+        const used5 = openCodeUsedPercent(ring5h)
+        const rem5 = ring5h && ring5h.remainingPercent != null ? Number(ring5h.remainingPercent) : (used5 != null ? 100 - used5 : null)
+        const ocStale = !!(ocCh && ocCh.quality === 'stale')
+        const ocModel = (route && typeof route.model === 'string' && route.model.trim()) || (ocCh && typeof ocCh.model === 'string' && ocCh.model) || ''
+        const ocModelText = ocModel || '模型未知'
+        const feeOwned = !!(fee && typeof fee === 'object' && !fee.pending && fee.feeKind === info.kind && fee.provider === providerId && fee.sessionId === ((route && route.sessionId) || null))
+        const s = feeOwned ? fee : {}
+        const rawTokens = s.sessionTokens == null ? null : Number(s.sessionTokens)
+        const tokens = Number.isFinite(rawTokens) && rawTokens >= 0 ? rawTokens : null
+        const usage = tokens == null ? '—' : tokens >= 1e8 ? (tokens / 1e8).toFixed(1) + ' 亿' : tokens >= 1e4 ? (tokens / 1e4).toFixed(1) + ' 万' : fmtTokens(tokens)
+        const rawReq = s.requests == null ? null : Number(s.requests)
+        const requests = Number.isFinite(rawReq) && rawReq >= 0 ? rawReq : null
+        const winLine = (name, r) => {
+          if (!r) return name + '：暂无数据'
+          const u = openCodeUsedPercent(r)
+          const rem = r.remainingPercent != null ? Number(r.remainingPercent) : (u != null ? 100 - u : null)
+          return name + '：' + (u == null ? '未知' : '已用 ' + fmtPct(u) + '，剩余 ' + fmtPct(rem)) + (r.resetsAt ? '；' + fmtReset(r.resetsAt, Date.now()) : '')
+        }
+        const ocTipLines = [
+          '当前模型：' + ocModelText + '（由 OpenCode Go 提供）',
+          '计费方式：订阅制 · 按 5 小时 / 周窗口限额，不再用本会话金额估算替代额度。',
+          winLine('5 小时窗口', ring5h),
+          winLine('周窗口', ringWeek),
+          '来源：' + ((ocCh && ocCh.sourceLabel) || 'OpenCode Go 官方用量接口') + (ocCh && ocCh.sampledAt ? ' · 更新于 ' + fmtClock(ocCh.sampledAt) : '') + (ocStale ? '（旧值）' : ''),
+        ]
+        if (!ocCh || !ocRings.length) ocTipLines.push(ocCh && ocCh.reason ? ocCh.reason : '尚未读取到 OpenCode Go 额度，等待插件刷新。')
+        else if (ocCh.reason) ocTipLines.push('最近一次读取提示：' + ocCh.reason)
+        if (ocStale) ocTipLines.push('注意：以上数字来自上次成功读取的旧值，当前窗口进度可能已经变化。')
+        const ocTipEl = tip && !menuOpen ? h('div', { className: 'aq-tip', style: { left: tip.left, bottom: tip.bottom, top: tip.top }, role: 'tooltip' },
+          h('div', { className: 'aq-tip-head' },
+            h('span', { className: 'aq-tip-sub' }, 'OpenCode Go · 订阅制额度')),
+          ocTipLines.map((line, i) => h('div', { key: 'oc-n' + i, className: 'aq-tip-note' + (ocStale && i >= 2 && i <= 3 ? ' aq-tip-warn' : '') }, line))
+        ) : null
+        const ocBadge = h('span', { className: 'aq-rate unknown aq-oc-pill', 'data-price-mode': 'neutral', 'data-fee-badge': 'subscription' }, ocStale ? '订阅制 · 旧值' : '订阅制')
+        const ocMetaEl = h('div', { className: 'aq-agent-meta aq-oc-meta' },
+          h('div', { className: 'aq-oc-titlerow' }, h('strong', null, 'OpenCode Go'), ocBadge),
+          h('div', { className: 'aq-oc-model', title: '当前模型：' + ocModelText }, ocModelText)
+        )
+        const ocAvatarVendor = resolveFooterAvatarVendor(providerId, null, ocModel || null)
+        const ocAvatarSrc = footerHealthyAvatar(ocAvatarVendor)
+        const ocAvatarEl = ocAvatarSrc
+          ? h('img', {
+              className: 'aq-fee-avatar', src: ocAvatarSrc, alt: '', draggable: false, 'aria-hidden': true,
+              'data-art': ocAvatarVendor + '-healthy', 'data-avatar-character': ocAvatarVendor, 'data-avatar-vendor': ocAvatarVendor,
+              'data-avatar-model': ocModel || undefined, 'data-price-mode': 'healthy', 'data-mascot-mood': 'healthy',
+            })
+          : h('span', { className: 'aq-fee-avatar aq-fee-badge-avatar', 'aria-hidden': true, 'data-art': 'generic-' + providerId, 'data-avatar-character': 'generic', 'data-price-mode': 'neutral' }, 'OC')
+        const ocAria = 'OpenCode Go 订阅制，当前模型 ' + ocModelText + '，5 小时窗口' + (used5 == null ? '暂无数值' : '已用 ' + fmtPct(used5) + '，剩余 ' + fmtPct(rem5)) + '，点击查看各窗口详情'
+        return h('footer', {
+          className: 'aq-fee', 'data-fee-kind': 'subscription-window', 'data-fee-provider': providerId,
+          'data-opencode-mode': 'go', 'data-billing-mode': 'subscription', 'data-fee-unavailable': used5 == null ? '1' : undefined,
+        },
+          h('button', {
+            ref: agentRef, type: 'button', className: 'aq-agent', 'aria-label': ocAria,
+            onMouseEnter: showTip, onMouseLeave: hideTip, onFocus: showTip, onBlur: hideTip,
+            onClick: (e) => { e.stopPropagation(); tip ? setTip(null) : showTip() },
+            onKeyDown: (e) => { if (e.key === 'Escape') setTip(null) },
+          },
+            ocAvatarEl,
+            ocMetaEl,
+            ocTipEl
+          ),
+          metric('balance', '5小时已用', used5 == null ? '—' : fmtPct(used5), null, used5 == null),
+          metric('usage', '本会话用量', usage, tokens == null ? null : 'tokens', tokens == null, false),
+          metric('cost', '请求次数', requests == null ? '—' : fmtTokens(requests), null, requests == null, false)
+        )
+      }
       const feeOwned = !!(fee && typeof fee === 'object' && !fee.pending && fee.feeKind === info.kind && fee.provider === providerId && fee.sessionId === (route.sessionId || null))
       const s = feeOwned ? fee : {}
       const rawCost = s.sessionCost == null ? null : Number(s.sessionCost)
@@ -2898,9 +3091,12 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
 
     async function saveSettings(next) {
       try {
+        // 服务端已只读化：任何携带 defaultModelSchedule 的 settings POST 都会 409，
+        // 这里仅提交剔除只读字段后的可写设置（浅拷贝，不修改本地 next；服务端保留原调度配置）。
+        const payload = settingsWritePayload(next)
         const r = await fetch(monitorUrl('/api/agent-quota/settings'), {
           method: 'POST', credentials: 'same-origin', cache: 'no-store',
-          headers: { 'content-type': 'application/json' }, body: JSON.stringify({ settings: next }),
+          headers: { 'content-type': 'application/json' }, body: JSON.stringify({ settings: payload }),
         })
         if (!r.ok) return
         const j = await r.json()
@@ -2908,8 +3104,14 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
       } catch { /* 网络抖动时暂留本地设置 */ }
     }
 
+    function isScheduleReadOnly() {
+      return !!(snap && snap.defaultModelSchedule && snap.defaultModelSchedule.readOnly === true)
+    }
+
     async function runScheduleAction(action) {
       if (demo || !action) return
+      // 只读调度视图下早退：不再发送必然 409 schedule_readonly 的调度写请求。
+      if (isScheduleReadOnly()) return
       try {
         const r = await fetch(monitorUrl('/api/agent-quota/settings'), {
           method: 'POST', credentials: 'same-origin', cache: 'no-store',
@@ -2929,6 +3131,11 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
       const base = snap && snap.settings ? snap.settings : clientDefaultSettings()
       const next = JSON.parse(JSON.stringify(base))
       fn(next)
+      // 只读视图下守卫：任何 onMutate 回调都不得改写本地 defaultModelSchedule（服务端保留原值）。
+      if (isScheduleReadOnly()) {
+        if (base && base.defaultModelSchedule) next.defaultModelSchedule = JSON.parse(JSON.stringify(base.defaultModelSchedule))
+        else delete next.defaultModelSchedule
+      }
       setSnap((prev) => ({ ...(prev || {}), settings: normalizeClientSettings(next) }))
       saveSettings(next)
     }
@@ -3029,6 +3236,7 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
       return h(Gauge, {
         key: 'gauge-slot-' + slot, slot, ch: target.ch, side: target.side,
         settings, now: nowTick, demo: !!demo, layout: verticalLayout ? 'vertical' : 'classic',
+        route: feeRouteActive,
         onRefresh: doRefresh, refreshing, menuOpen: !!menu,
         onSwitch: openSwitch, switchOpen: !!(switcher && switcher.slot === slot),
       })
@@ -3063,6 +3271,7 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
       ? h('section', { className: 'aq-channels', style: { gridTemplateColumns: gridCols } },
           currentPage.channels.map((ch) => h(ChannelSlot, {
             key: ch.id, ch, settings, now: nowTick, demo: !!demo, layout: verticalLayout ? 'vertical' : 'classic',
+            route: feeRouteActive,
             onRefresh: doRefresh, refreshing, menuOpen: !!menu,
           }))
         )
@@ -3216,7 +3425,7 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
     return h(React.Fragment, null,
       h('style', { 'data-agent-quota-style': '1' }, CSS + AGENT_QUOTA_UI_CSS + legacyHideCss + legacySessionBadgeHideCss),
       h('main', {
-      ref: cardRef, className: 'aq-card', 'aria-label': bothHidden ? '智能体资源（已收起）' : '智能体资源', 'data-agent-quota': '1', 'data-version': '0.17.1',
+      ref: cardRef, className: 'aq-card', 'aria-label': bothHidden ? '智能体资源（已收起）' : '智能体资源', 'data-agent-quota': '1', 'data-version': '0.18.0',
         'data-collapsed': bothHidden ? '1' : undefined,
         'data-layout': layout,
         'data-dual': verticalLayout ? '1' : undefined,
@@ -3916,6 +4125,7 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
 
   const api = {
     isPeak, AgentQuotaWidget, buildDemoSnapshot, clientDefaultSettings, normalizeClientSettings,
+    settingsWritePayload,
     WEEKLY_RESET_WINDOW_MS, weeklyResetReminder, weeklyResetReminders,
     RESET_CREDIT_WINDOW_MS, resetCreditExpiryNotice, resetCreditNoticeText,
     CHANNEL_STYLE, POOL_TONES, INNER_NORMAL_COLOR, TRACK_COLOR, QUOTA_TIERS, ART_STATE, MOOD_LABEL, MOOD_GLYPH,
@@ -3923,6 +4133,7 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
     CHIBI_ART, PROVIDER_CHIBI_ART, DEEPSEEK_PRICE_ART, artState, providerArtState, resolveProviderCharacter,
     providerAvatar, providerAvatarByNativeState, avatarForProviderCharacter, chibiAvatar, buildSwitchTargets, normalizeSlotBindings, assignSlotTarget,
     parseQuotaPercent, effectiveRingRemainingPercent, effectiveRemainingPercent, quotaTierFromPercent, quotaTierOfRings,
+    openCodeMonthlyBadge,
     monitorUrl, alertLevel, ringColorForLevel, evaluateRings, moodOfChannel, moodOfPool, moodOfMascot,
     deepseekPriceMode, deepseekPriceAvatar, resolveModelVendor, footerHealthyAvatar, resolveFooterAvatarVendor, summarizeCollapsed,
     paginateChannels, defaultPosition, resolveAnchoredLeft, anchorFromPosition, anchorFromStored,
@@ -3931,6 +4142,8 @@ main.aq-card[data-agent-quota="1"][data-dual="1"][data-layout="vertical"] .aq-st
     AgentQuotaStatsWindow, AgentQuotaSessionStatsBar, AgentQuotaUsageNodeView, agentQuotaUsageNodeDefinition,
     aqUsageStateFromEvent, aqFmtMoney, aqFmtTok, aqFmtTime, aqStatsUrl, aqSummaryMoney, aqSessionLabel, aqGroupLabel,
     aqLoadSessionUsage, aqUsageRecordFromMap, aqFmtBarCost, aqFmtRate, aqStatsOptionsCache,
+    // 仅供离线渲染断言：OpenCode 计费方式 / 当前模型 / 5 小时窗口百分比。
+    Gauge, FeeBar,
   }
   try { if (typeof window !== 'undefined') window.__AgentQuotaInternals = api } catch { /* ignore */ }
 

@@ -8,6 +8,8 @@ import { createEngine, normalizeSettings, resolveThresholds, defaultSettings } f
 const base = os.tmpdir()
 const dir = fs.mkdtempSync(path.join(base, 'dsh-agent-quota-test-'))
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+// 离线发现：不读取本机真实凭据、不发网络探测，确保冷却窗口测试不受本机扩展渠道拖慢影响
+const noProviders = async () => ({})
 const calls = { codex: 0, antigravity: 0, glm: 0 }
 let glmShouldFail = false
 const data = {
@@ -37,7 +39,7 @@ const adapters = {
     return { ok: true, data: { sampledAt: Date.now(), source: 'live', rings: [data.glm.ring] } }
   } },
 }
-const engine = createEngine({ dataDir: dir, adapters })
+const engine = createEngine({ dataDir: dir, adapters, discoverProviders: noProviders })
 
 // 1. 首次刷新：三渠道正常、顺序正确
 const snap = await engine.refreshNow()
@@ -85,7 +87,7 @@ console.log('PASS 异常隔离、旧值保留、脱敏')
 // 5. 从未成功过的渠道异常 → 明确状态且不伪造数据
 const dir2 = fs.mkdtempSync(path.join(base, 'dsh-agent-quota-test2-'))
 glmShouldFail = 'throw'
-const engine2 = createEngine({ dataDir: dir2, adapters })
+const engine2 = createEngine({ dataDir: dir2, adapters, discoverProviders: noProviders })
 const snap2 = await engine2.refreshNow({ channels: ['glm'] })
 const glm2 = snap2.channels.find((c) => c.id === 'glm')
 assert.equal(glm2.state, 'error'); assert.equal(glm2.rings.length, 0)
@@ -118,7 +120,7 @@ assert.deepEqual(reordered.alerts.default, { light: 30, warn: 15, critical: 5 })
 console.log('PASS 阈值独立配置与收敛')
 
 // 7. 缓存跨重启可恢复
-const engine3 = createEngine({ dataDir: dir })
+const engine3 = createEngine({ dataDir: dir, discoverProviders: noProviders })
 const restored = engine3.getSnapshot()
 assert.equal(restored.channels.find((c) => c.id === 'codex').rings[0].remainingPercent, 96)
 engine3.stop()

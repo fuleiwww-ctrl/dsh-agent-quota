@@ -1,7 +1,7 @@
 {
   "name": "dsh-agent-quota",
-  "version": "0.17.1",
-  "description": "Standalone multi-agent resource and balance monitor dock for DeepSeek Harness (Codex, Antigravity Gemini/Claude, GLM, OpenRouter, Kimi/Moonshot, Grok/xAI, Qwen/DashScope, and built-in DeepSeek balance/usage/peak-valley pricing).",
+  "version": "0.18.0",
+  "description": "Standalone multi-agent resource and balance monitor dock for DeepSeek Harness (Codex, Antigravity Gemini/Claude, GLM, OpenRouter, Kimi/Moonshot, Grok/xAI, Qwen/DashScope, OpenCode Go subscription/Zen API, and built-in DeepSeek balance/usage/peak-valley pricing).",
   "type": "module",
   "main": "./index.js",
   "icon": "icon.svg",
@@ -32,7 +32,8 @@
     "grok",
     "xai",
     "qwen",
-    "dashscope"
+    "dashscope",
+    "opencode"
   ],
   "engines": {
     "node": ">=22.0.0",
@@ -75,9 +76,9 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "test": "node --test test/engine.test.mjs test/host.test.mjs test/activeRoute.test.mjs test/antigravityDisabled.test.mjs test/costStatistics.test.mjs test/deepseekBilling.test.mjs test/dispatchRefresh.test.mjs test/glmCoding.test.mjs test/legacyHistory.test.mjs test/openrouter.test.mjs test/packaging.test.mjs test/positionAnchor.test.mjs test/providers.test.mjs test/quotaTiers.test.mjs test/resetCredits.test.mjs test/schedule.test.mjs test/sessionBadges.test.mjs test/usageSeats.test.mjs",
+    "test": "node --test test/engine.test.mjs test/host.test.mjs test/activeRoute.test.mjs test/antigravityDisabled.test.mjs test/costStatistics.test.mjs test/deepseekBilling.test.mjs test/dispatchRefresh.test.mjs test/glmCoding.test.mjs test/legacyHistory.test.mjs test/openrouter.test.mjs test/opencode.test.mjs test/packaging.test.mjs test/positionAnchor.test.mjs test/providers.test.mjs test/quotaTiers.test.mjs test/resetCredits.test.mjs test/schedule.test.mjs test/sessionBadges.test.mjs test/usageSeats.test.mjs test/codexTransport.test.mjs test/queryAdapterResilience.test.mjs test/engineResilience.test.mjs",
     "test:assets": "node test/assets.test.mjs",
-    "check:syntax": "node --check index.js && node --check client.js && node --check lib/activeRoute.js && node --check lib/engine.js && node --check lib/deepseekBilling.js && node --check lib/providerIdentity.js && node --check lib/providerDiscovery.js && node --check lib/adapters/kimi.js && node --check lib/adapters/grok.js && node --check lib/adapters/qwen.js && node --check lib/adapters/deepseek.js && node --check lib/adapters/glm.js",
+    "check:syntax": "node --check index.js && node --check client.js && node --check lib/activeRoute.js && node --check lib/engine.js && node --check lib/deepseekBilling.js && node --check lib/providerIdentity.js && node --check lib/providerDiscovery.js && node --check lib/adapters/kimi.js && node --check lib/adapters/grok.js && node --check lib/adapters/qwen.js && node --check lib/adapters/deepseek.js && node --check lib/adapters/glm.js && node --check lib/adapters/opencode.js",
     "pack:check": "npm pack --dry-run"
   },
   "dsh": {

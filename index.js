@@ -2,7 +2,7 @@
 // 只向本机 DSH 网页端暴露同源只读/设置接口；凭据只留在服务端进程内，不经任何接口或日志返回。
 import { createEngine, ALL_CHANNELS, STATE_LABEL } from './lib/engine.js'
 import { discoverProviderIdentities } from './lib/providerDiscovery.js'
-import { createDefaultModelScheduler } from './lib/defaultModelScheduler.js'
+import { createReadOnlyScheduleView } from './lib/readOnlySchedule.js'
 import { createDisplayScopeTracker } from './lib/feeRoutes.js'
 import { createActiveRouteTracker } from './lib/activeRoute.js'
 import { createGenerationTracker, createOpenRouterService, isValidSessionId, isValidModelSlug } from './lib/openrouter.js'
@@ -109,6 +109,7 @@ export function apply(ctx, config = {}) {
     ...(config?.adapters ? { adapters: config.adapters } : {}),
     ...(config?.fetchImpl ? { fetchImpl: config.fetchImpl } : {}),
     ...(config?.allowHttpForTest ? { allowHttpForTest: true } : {}),
+    logger: ctx?.logger ?? null,
   })
   const scopeTracker = createDisplayScopeTracker()
   const generationTracker = createGenerationTracker({ sessionsDir: config?.sessionsDir })
@@ -135,6 +136,20 @@ export function apply(ctx, config = {}) {
     ctx.provide('agentQuota', Object.freeze({
       getSnapshot: () => engine.getSnapshot(),
       refreshForDispatch: (opts) => engine.refreshForDispatch(opts),
+      // 只读透出 OpenRouter 账户余额（由 quota 内部适配器读凭据并缓存；不返回 key、不写任何模型选择）。
+      getOpenRouterState: async () => {
+        try {
+          const state = await openrouter.getState(null)
+          return {
+            ok: !!state?.ok,
+            balance: state?.balance ?? null,
+            balanceError: state?.balanceError ?? null,
+            updatedAt: state?.updatedAt ?? null,
+          }
+        } catch {
+          return { ok: false, balance: null, balanceError: 'service_error', updatedAt: Date.now() }
+        }
+      },
       contract: 'dsh-agent-quota/readonly-snapshot/v1',
     }))
   }
@@ -158,33 +173,17 @@ export function apply(ctx, config = {}) {
       }
     }
 
-  // HMR 重载期间启动的插件所建定时器会带上重载事务的 AsyncLocalStorage 上下文；
-  // 之后从这些定时器里调用 saveSelection() 会被 hmr.runExclusive() 判为嵌套事务。
-  // 同步入口主动退出该上下文（hmr.executing 为当前 DSH hmr 服务的隔离存储；缺失时直接执行）。
-  const runOutsideHmrTransaction = (fn) => {
-    let hmr = null
-    try { hmr = typeof ctx.get === 'function' ? ctx.get('hmr') : null } catch { hmr = null }
-    const store = hmr && hmr.executing
-    if (store && typeof store.getStore === 'function' && typeof store.exit === 'function' && store.getStore()) {
-      return store.exit(fn)
-    }
-    return fn()
-  }
-
-  const scheduler = createDefaultModelScheduler({
+  // 主路由所有权已迁移到 dsh-flash-pool（2026-12-23）：
+  // agent-quota 不再创建调度器、不再有定时写默认模型或 restoreFallback 的路径，只保留只读展示。
+  const scheduleView = createReadOnlyScheduleView({
     getConfig: () => engine.settings.defaultModelSchedule,
     getAgentDefaultModel: () => boundDefaultModel || (typeof ctx.get === 'function' ? ctx.get('agentDefaultModel') : null),
-    checkModelAvailable,
     now: config?.now,
-    pollIntervalMs: config?.schedulePollIntervalMs,
-    boundaryBufferMs: config?.scheduleBoundaryBufferMs,
-    logger: ctx?.logger || null,
-    runOutsideHmrTransaction,
   })
-  engine.setScheduleStatusProvider(() => scheduler.getStatus())
+  engine.setScheduleStatusProvider(() => scheduleView.getStatus())
 
-  const boot = () => { engine.start(); scheduler.start() }
-  const dispose = () => { scheduler.stop(); engine.stop(); balanceService.invalidateAll?.() }
+  const boot = () => { engine.start() }
+  const dispose = () => { engine.stop(); balanceService.invalidateAll?.() }
   if (typeof ctx.effect === 'function') ctx.effect(() => { boot(); return dispose }, 'agent-quota: engine')
   else { boot(); if (typeof ctx.on === 'function') ctx.on('dispose', dispose) }
 
@@ -192,7 +191,6 @@ export function apply(ctx, config = {}) {
     ctx.inject(['agentDefaultModel'], (sub) => {
       const attach = () => {
         boundDefaultModel = sub.agentDefaultModel
-        void scheduler.onServiceReady()
       }
       const detach = () => {
         if (boundDefaultModel === sub.agentDefaultModel) boundDefaultModel = null
@@ -439,27 +437,25 @@ export function apply(ctx, config = {}) {
 
     register('/api/agent-quota/settings', guard(async (req, res) => {
       if (req.method === 'GET' || req.method === 'HEAD') {
-        sendJson(res, 200, { settings: engine.settings, stateLabel: STATE_LABEL, schedule: scheduler.getStatus() })
+        sendJson(res, 200, { settings: engine.settings, stateLabel: STATE_LABEL, schedule: scheduleView.getStatus() })
         return
       }
       if (req.method !== 'POST') { sendJson(res, 405, { error: 'method_not_allowed' }); return }
       let body
       try { body = await readJson(req) } catch { sendJson(res, 400, { error: 'bad_json' }); return }
       const action = typeof body?.scheduleAction === 'string' ? body.scheduleAction : null
-      if (action === 'disableAndRestore') {
-        engine.updateSettings({ defaultModelSchedule: { enabled: false } })
-        await scheduler.restoreFallback()
-        sendJson(res, 200, { ok: true, settings: engine.settings, schedule: scheduler.getStatus(), snapshot: engine.getSnapshot() })
+      const incoming = body?.settings ?? (action ? null : body)
+      // 默认模型/路由相关设置已归 dsh-flash-pool 独占；本插件对路由只读，任何 schedule 写入入口都拒绝。
+      if (action !== null || (incoming && typeof incoming === 'object' && Object.prototype.hasOwnProperty.call(incoming, 'defaultModelSchedule'))) {
+        sendJson(res, 409, {
+          error: 'schedule_readonly',
+          message: 'default-model routing is owned by dsh-flash-pool; agent-quota is read-only for routing',
+          schedule: scheduleView.getStatus(),
+        })
         return
       }
-      const incoming = body?.settings ?? (action ? null : body)
       const settings = incoming && typeof incoming === 'object' ? engine.updateSettings(incoming) : engine.settings
-      if (action === 'applyNow') {
-        await scheduler.sync({ reason: 'manual', force: true })
-      } else if (incoming && typeof incoming === 'object' && incoming.defaultModelSchedule !== undefined) {
-        await scheduler.onConfigChanged()
-      }
-      sendJson(res, 200, { ok: true, settings, schedule: scheduler.getStatus(), snapshot: engine.getSnapshot() })
+      sendJson(res, 200, { ok: true, settings, schedule: scheduleView.getStatus(), snapshot: engine.getSnapshot() })
     }), 'settings')
   })
 }

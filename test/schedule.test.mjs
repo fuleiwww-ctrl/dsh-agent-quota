@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { PassThrough } from 'node:stream'
+import vm from 'node:vm'
 import {
   defaultModelScheduleConfig,
   evaluatePeakPeriod,
@@ -178,8 +179,9 @@ try {
   const hostDefaultModel = {
     currentSelection: () => ({ ...hostSel }),
     async saveSelection(next) {
+      hostWrites.push({ ...next })
       if (hmrExecuting.getStore()) throw new Error('HMR transactions cannot be nested')
-      hostWrites.push({ ...next }); hostSel = { ...next }
+      hostSel = { ...next }
     },
   }
   const web = {
@@ -200,31 +202,40 @@ try {
       if (names.includes('agentDefaultModel')) fn({ agentDefaultModel: hostDefaultModel, effect(f) { const d = f(); if (typeof d === 'function') disposers.push(d) } })
     },
   }
-  // 宿主热重载时插件在 HMR 事务上下文里启动；启动同步也必须能安全写出带 high 的默认模型
+  // 宿主热重载时插件在 HMR 事务上下文里启动；默认模型/峰谷调度已归 dsh-flash-pool 独占，
+  // 本插件只读：启动不得写入宿主默认模型，也不得改写宿主当前选择。
   hmrExecuting.run(true, () => {
     apply(hostCtx, { dataDir: dir, now: () => hostNow, schedulePollIntervalMs: 0, checkModelAvailable: async () => true })
   })
-  // 等待异步 startup/service_ready 写完
+  // 等待异步 startup/service_ready 完成（若残留调度器会在此窗口内触发写盘）
   await new Promise((r) => setTimeout(r, 30))
 
   const peer = { signal: { aborted: false } }
   check(routes.size === 12 && routes.has('/api/agent-quota/fee/statistics') && routes.has('/api/agent-quota/fee/breakdown') && routes.has('/api/agent-quota/fee/records'), '宿主集成保持 12 条精确路由（含历史统计与明细查询）不回归')
-  check(hostWrites.length === 1 && hostSel.provider === 'openrouter' && hostSel.model === 'deepseek/deepseek-v4.1-flash-1214' && hostSel.reasoningEffort === 'high', '宿主在峰价时段启动自动切换默认模型到 OpenRouter High')
+  check(hostWrites.length === 0 && hostSel.provider === 'deepseek-account' && hostSel.model === 'deepseek-flash' && hostSel.reasoningEffort === undefined, '宿主启动后不再写入宿主默认模型：hostWrites.length===0 且 hostSel 保持 deepseek-account/deepseek-flash')
 
   const snapRes = await callPath(routes.get('/api/agent-quota/snapshot'), '/api/agent-quota/snapshot', { peer })
-  check(snapRes.status === 200 && snapRes.body.peakPeriod?.isPeak === true && snapRes.body.defaultModelSchedule?.inSync === true, 'snapshot 返回统一 peakPeriod 与 defaultModelSchedule 状态')
+  const snapSched = snapRes.body && snapRes.body.defaultModelSchedule
+  check(snapRes.status === 200 && snapRes.body.peakPeriod?.isPeak === true, 'snapshot 返回统一 peakPeriod（峰价时段 isPeak=true）')
+  check(snapSched?.readOnly === true && snapSched.owner === 'dsh-flash-pool' && snapSched.enabled === false && snapSched.selectionEnabled === false && snapSched.inSync === false, 'snapshot.defaultModelSchedule 为只读视图：readOnly/owner=dsh-flash-pool/enabled=false/selectionEnabled=false/inSync=false')
+  check(snapSched.currentSelection?.provider === 'deepseek-account' && snapSched.currentSelection?.model === 'deepseek-flash' && snapRes.body.settings?.refreshSec === 300 && snapRes.body.settings?.defaultModelSchedule?.enabled === true, '只读快照仅展示宿主当前选择，持久化配置保持原值')
 
-  // 通过 settings 接口执行 disableAndRestore
+  // 通过 settings 接口写入调度：scheduleAction 与 defaultModelSchedule 均应 409 schedule_readonly，且不写宿主默认模型
   const disRes = await callPath(routes.get('/api/agent-quota/settings'), '/api/agent-quota/settings', {
     method: 'POST', peer, raw: JSON.stringify({ scheduleAction: 'disableAndRestore' }),
   })
-  check(disRes.status === 200 && disRes.body.ok && disRes.body.settings.defaultModelSchedule.enabled === false && hostSel.provider === 'deepseek-account' && hostSel.model === 'deepseek-flash', 'settings 接口 disableAndRestore 持久化关闭并恢复官方默认')
+  check(disRes.status === 409 && disRes.body?.error === 'schedule_readonly' && hostWrites.length === 0 && hostSel.provider === 'deepseek-account' && hostSel.model === 'deepseek-flash', 'POST scheduleAction=disableAndRestore 返回 409 schedule_readonly，hostWrites 仍为 0 且 hostSel 未改')
 
-  // 重新开启并立即切换回当前峰价模型
   const reOnRes = await callPath(routes.get('/api/agent-quota/settings'), '/api/agent-quota/settings', {
     method: 'POST', peer, raw: JSON.stringify({ settings: { defaultModelSchedule: { enabled: true } } }),
   })
-  check(reOnRes.status === 200 && reOnRes.body.settings.defaultModelSchedule.enabled === true && hostSel.provider === 'openrouter', '重新开启调度立即按当前时段切换并持久化')
+  check(reOnRes.status === 409 && reOnRes.body?.error === 'schedule_readonly' && hostWrites.length === 0 && hostSel.provider === 'deepseek-account' && hostSel.model === 'deepseek-flash', 'POST settings.defaultModelSchedule 返回 409 schedule_readonly，hostWrites 仍为 0 且 hostSel 未改')
+
+  // 仅提交可写设置（与 client.js saveSettings 剔除 defaultModelSchedule 后的载荷一致）：200 落盘，服务端保留只读调度原值
+  const writeRes = await callPath(routes.get('/api/agent-quota/settings'), '/api/agent-quota/settings', {
+    method: 'POST', peer, raw: JSON.stringify({ settings: { refreshSec: 180 } }),
+  })
+  check(writeRes.status === 200 && writeRes.body?.ok === true && writeRes.body.settings?.refreshSec === 180 && writeRes.body.settings?.defaultModelSchedule?.enabled === true && writeRes.body.schedule?.readOnly === true && hostWrites.length === 0, '可写设置 POST 返回 200 并保留只读调度配置，hostWrites 仍为 0')
 
   // 7. 定时巡检的 HMR 上下文逃逸：重载事务里 start() 建出的定时器，到点后必须能真正保存
   let hmrNow = bjt('2026-12-21T08:55:00') // 谷价
@@ -251,6 +262,25 @@ try {
   for (let i = 0; i < 50 && hmrWrites.length === 0; i++) await new Promise((r) => setTimeout(r, 20))
   hmrScheduler.stop()
   check(hmrWrites.length === 1 && sameModelSelection(hmrSel, defaultModelScheduleConfig().peakModel) && hmrScheduler.getStatus().lastAppliedReason === 'boundary', 'HMR 重载上下文里创建的巡检定时器能跳出事务并完成峰价切换')
+
+  // 8. 客户端保存设置载荷：剔除只读 defaultModelSchedule，不修改原对象，保留其它可写字段
+  const clientSrc = fs.readFileSync(new URL('../client.js', import.meta.url), 'utf8')
+  const clientSandbox = {
+    window: {},
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    console, Date, Math, URL, URLSearchParams, setTimeout, clearTimeout, setInterval, clearInterval,
+  }
+  clientSandbox.window = clientSandbox
+  clientSandbox.window.__ModuleLoader__ = { load() {} }
+  vm.runInNewContext(clientSrc, clientSandbox, { filename: 'client.js' })
+  const client = clientSandbox.__AgentQuotaInternals
+  const localSettings = client.clientDefaultSettings()
+  localSettings.refreshSec = 600
+  const beforeSchedule = JSON.stringify(localSettings.defaultModelSchedule)
+  const savePayload = client.settingsWritePayload(localSettings)
+  check(!Object.prototype.hasOwnProperty.call(savePayload, 'defaultModelSchedule') && savePayload.refreshSec === 600 && savePayload.enabled?.codex === true && savePayload.order?.length === localSettings.order.length && !!savePayload.alerts && !!savePayload.extraEnabled, '客户端设置写载荷剔除只读 defaultModelSchedule 并保留其余可写字段')
+  check(Object.prototype.hasOwnProperty.call(localSettings, 'defaultModelSchedule') && JSON.stringify(localSettings.defaultModelSchedule) === beforeSchedule, '生成写载荷不修改本地 next 设置对象')
+  check(/const payload = settingsWritePayload\(next\)/.test(clientSrc) && /body: JSON\.stringify\(\{ settings: payload \}\)/.test(clientSrc), 'saveSettings 实际使用剔除只读字段后的 payload 发送 POST')
 
   // 清理定时器
   for (const d of disposers) { try { d() } catch {} }

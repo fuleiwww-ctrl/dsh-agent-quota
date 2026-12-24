@@ -49,6 +49,15 @@ test('Codex 重置卡：只保留数量、状态、到期毫秒与观测时间',
   assert.equal(normalizeResetCredits({ availableCount: -1, credits: [] }, 9), null)
   assert.equal(normalizeResetCredits({ availableCount: 1.5, credits: [] }, 9), null)
   assert.deepEqual(normalizeResetCredits({ availableCount: 0 }, 9), { availableCount: 0, credits: null, observedAt: 9 })
+  const isoExpiry = '2026-12-26T06:38:19.794005Z'
+  assert.deepEqual(normalizeResetCredits({
+    available_count: 1,
+    credits: [{ id: 'must-not-leak', status: 'available', expires_at: isoExpiry, title: 'must-not-leak' }],
+  }, 9), {
+    availableCount: 1,
+    credits: [{ status: 'available', expiresAt: Date.parse(isoExpiry) }],
+    observedAt: 9,
+  }, '官方 HTTP 明细的 ISO 到期时间转成毫秒，仍不保留卡 ID 与标题')
 })
 
 test('Codex 重置卡：实时探针显式请求详情，任务事件只沿用仍新鲜的旧卡信息', async () => {

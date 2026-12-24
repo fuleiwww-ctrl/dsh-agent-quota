@@ -113,8 +113,9 @@ test('引擎：资源包切订阅，旧值立即消失并按新接入采集；�
     assert.equal(glm.routeAccess, 'coding')
     assert.equal(glm.rings[0].id, 'coding-5h')
     assert.equal(glm.rings[0].remainingPercent, 44)
-    assert.deepEqual(calls.map((c) => c.access), ['package', 'coding'])
-    assert.equal(calls[1].provider, 'bigmodel-coding')
+    // tick 的后台弱探针先跑；显式 force 调用更强，按新单飞契约等弱探针结束后会真实再探一次。
+    assert.deepEqual(calls.map((c) => c.access), ['package', 'package', 'coding'])
+    assert.equal(calls[2].provider, 'bigmodel-coding')
     assert.equal(fs.existsSync(path.join(dataDir, 'cache.json')), true)
   } finally { engine.stop(); fs.rmSync(dataDir, { recursive: true, force: true }) }
 })
@@ -157,7 +158,8 @@ test('引擎：切换时没有缓存也立刻采集新接入，不等定时轮�
     assert.equal(glm.state, 'ok')
     assert.equal(glm.routeAccess, 'coding')
     assert.equal(glm.rings[0].id, 'coding-5h')
-    assert.deepEqual(calls, ['package', 'coding'])
+    // 初始包样本由后台弱探针与显式更强 force 各采一次，切换后再采新接入。
+    assert.deepEqual(calls, ['package', 'package', 'coding'])
   } finally { engine.stop(); fs.rmSync(dataDir, { recursive: true, force: true }) }
 })
 
@@ -205,8 +207,9 @@ test('引擎：切换时在途的旧接入请求作废，即使之后又切回�
     const glm = engine.getSnapshot().channels.find((c) => c.id === 'glm')
     assert.equal(glm.routeAccess, 'package')
     assert.equal(glm.rings[0].id, 'package')
-    assert.deepEqual(calls.slice(0, 3), ['package', 'coding', 'package'])
-    assert.ok(calls.slice(2).every((access) => access === 'package'), '在途的订阅响应不得写入资源包缓存，须重新查资源包')
+    // 初始仍是后台弱探针 + 显式 force 两次；随后订阅探针在途作废，切回后只允许资源包探针落盘。
+    assert.deepEqual(calls.slice(0, 4), ['package', 'package', 'coding', 'package'])
+    assert.ok(calls.slice(3).every((access) => access === 'package'), '在途的订阅响应不得写入资源包缓存，须重新查资源包')
   } finally { engine.stop(); fs.rmSync(dataDir, { recursive: true, force: true }) }
 })
 
