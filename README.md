@@ -2,7 +2,7 @@
 
 当前版本 **0.18.0**（新增 OpenCode Go 订阅制 / Zen API 按量计费识别、官方窗口额度、月低额徽章与可选 Console 余额；完全独立、内置费用统计窗口、会话费用徽标与输入区会话累计条；支持历史账本只读增量合并、按实际模型切换角色头像与同厂计费接入跟随。对话流逐次调用用量行按用户要求撤下，不再显示）。
 
-DeepSeek Harness（DSH）网页端左下角悬浮多智能体资源监控 Dock：默认四枚仪表展示 **Codex**、**Antigravity（Gemini / Claude）**、**智谱 BigModel GLM** 官方额度，并在运行时**自动识别已接入的 Kimi / Moonshot、Grok / xAI、通义千问（百炼）与 DeepSeek**，按供应商身份自动选用各自专属的六档角色头像（`ai-quota-24-v3` 24 枚内嵌透明 WebP），同时内置独立的 **DeepSeek 官方余额、今日用量/费用、北京时间峰谷时段识别（只读展示当前时段与宿主当前默认模型，默认模型调度由 `dsh-flash-pool` 独占）** 以及 **OpenRouter 会话余额/实际模型/提供方/折扣** 展示。底部图标按**实际模型厂商**选该家健康档：DeepSeek 模型恒用健康小鲸鱼（峰谷仅保留价格文字徽章，不再切换两套表情图）；其他模型用各自健康档。支持横排与 2×2 竖排一键切换、拖拽锚定、紧凑胶囊收起、六档额度头像、阈值预警与周额度重置倒计时。
+DeepSeek Harness（DSH）网页端左下角悬浮多智能体资源监控 Dock：默认四枚仪表展示 **龙娘**（Codex / GPT 订阅额度）、**Antigravity（Gemini / Claude）**、**智谱 BigModel GLM** 官方额度，并在运行时**自动识别已接入的 Kimi / Moonshot、Grok / xAI、通义千问（百炼）与 DeepSeek**，按供应商身份自动选用各自专属的六档角色头像（`ai-quota-24-v3` 24 枚内嵌透明 WebP），同时内置独立的 **DeepSeek 官方余额、今日用量/费用、北京时间峰谷时段识别（只读展示当前时段与宿主当前默认模型，默认模型调度由 `dsh-flash-pool` 独占）** 以及 **OpenRouter 会话余额/实际模型/提供方/折扣** 展示。底部图标按**实际模型厂商**选该家健康档：DeepSeek 模型恒用健康小鲸鱼（峰谷仅保留价格文字徽章，不再切换两套表情图）；其他模型用各自健康档。支持横排与 2×2 竖排一键切换、拖拽锚定、紧凑胶囊收起、六档额度头像、阈值预警与周额度重置倒计时。
 
 ## 为什么是完全独立版（0.14.0）
 
@@ -21,7 +21,7 @@ DeepSeek Harness（DSH）网页端左下角悬浮多智能体资源监控 Dock�
 
 | 模块 | 数据来源 | 失败/无凭据行为 |
 | --- | --- | --- |
-| **Codex** | 本机 Codex 登录态与官方订阅用量（5 小时 / 周额度 + 个人预留刻度 + 重置卡提醒） | 保留明确标注的旧值，或展示未登录/异常原因，不伪造余额 |
+| **龙娘**（界面显示名只有这两个字，不带别名后缀；内部渠道 id 仍为 `codex`） | 本机 Codex 登录态与官方订阅用量（5 小时 / 周额度 + 个人预留刻度 + 重置卡提醒）；Codex 用的就是 GPT 订阅额度 | 保留明确标注的旧值，或展示未登录/异常原因，不伪造余额 |
 | **Antigravity** | 本机 `agy` CLI 的 Gemini 与 Claude 双池官方额度 | 缺失或单池停用按真实状态展示，未知不当 0 |
 | **GLM / 嘎啦嘛** | **严格跟随当前接入**：在 DSH 中实际使用订阅 provider（如 `bigmodel-coding`）时，只用它的凭据请求智谱 GLM Coding Plan 官方配额 `GET https://open.bigmodel.cn/api/monitor/usage/quota/limit`，按 `data.level` 显示 5 小时/周窗口；实际使用资源包 provider（如 `bigmodel`）时，只用对应凭据请求 `GET https://open.bigmodel.cn/api/biz/tokenAccounts/list/my`。切换后旧接入数值立即清空并马上重查；当前接入报错或耗尽时保留它的真实状态，不借另一接入的余量顶替。无法获取当前路由时，才按旧的兼容规则探测（订阅可用优先，独立 Key 别名 `ZAI_CODING_CN_API_KEY` / `GLM_CODING_API_KEY`） | 未配置凭据、接口失败或无有效窗口时标明具体原因，不伪造余量 |
 | **Kimi / Moonshot** | ① **Kimi Code**（`KIMI_CODING_API_KEY` / `KIMI_CODE_API_KEY` / `KIMI_API_KEY`）：只读 `GET https://api.kimi.com/coding/v1/usages`（真实百分比窗口，直接驱动六档）；② **Moonshot API**（`MOONSHOT_API_KEY`）：只读 `GET https://api.moonshot.cn/v1/users/me/balance`（金额，不猜百分比）。知道 DSH 当前接入时只查对应线路，不混合或互相兜底；切换时旧值立即清空并马上重查 | 未配置时不发请求、不伪装已接入；401/字段缺失如实报错；纯金额未设参考预算时展示真实余额（余额 ≤ 0 判耗尽），配置个人参考预算后按预算水位驱动六档 |
@@ -31,6 +31,7 @@ DeepSeek Harness（DSH）网页端左下角悬浮多智能体资源监控 Dock�
 | **本地用量与费用（估算）** | 监听宿主 `session/event`（`assistant/message`）的模型用量，用公开单价与峰谷规则实时估算并写入 `~/.dsh/agent-quota/usage.jsonl`；`tools/migrate-legacy-ledger.mjs --apply` 可只读增量导入旧插件历史账本，统计窗口与 API 展示合并视图；会话徽标与输入区累计条都读这套自有数据 | 未登记模型或未配价渠道记为 `unpriced`，金额处显示 `—`/未计价并单列库存，不当作免费；实际扣费以官方账单为准 |
 | **OpenRouter** | `OPENROUTER_API_KEY` 只读查询 `/credits`、`/generation`、`/models/.../endpoints` | 无密钥或失败时标旧值或不可用，不泄露凭据 |
 | **OpenCode** | 宿主 `opencode-go` 路由的 Key（如 `OPENCODE_GO_API_KEY`）只读官方订阅用量接口，展示 5 小时 / 周两个圆环，月额度仅在剩余低于 10% 时以圈外徽章提醒；独立 Zen 路由（`OPENCODE_ZEN_API_KEY` / `OPENCODE_API_KEY`）识别为 API 按量。可选 `OPENCODE_CONSOLE_COOKIE` + `OPENCODE_CONSOLE_ORG_ID` 只读 Console 余额接口，按官方余额样式展示金额 | 未配置不请求；401/429/字段缺失如实标明；Zen 推理 Key 本身查不到钱包余额，Console 未配置或失败时只显示 API 按量，不伪造金额或百分比；凭据不泄漏到错误文案 |
+| **龙娘 API（OpenAI Platform）** | 宿主 `openai` provider（`OPENAI_API_KEY`）接入的 ChatGPT Pro 赠送 API credits：普通 sk- key 查不到余额，只读平台会话 `OPENAI_SESSION_KEY`（sess-…），或从本机 Chromium `platform.openai.com` 的 `oai-auth:onboard` accessToken 换短时 sess- 会话；读 `/v1/dashboard/billing/credit_grants` 的 `total_granted / total_used / total_available`，用官方「剩余÷总额」画环并显示剩余美元金额 | 未配置 API Key 不探测；平台登录失效或只拿到 401/403 时诚实报未登录，不伪造百分比；令牌不写入快照或日志 |
 
 ## 凭据与隐私安全
 

@@ -102,8 +102,8 @@ test('四家新角色六档映射一一对应、方向正确、24 枚独立 WebP
   assert.equal(api.providerArtState('unknown'), 'normal', '未知档位回退 normal 供灰显，不当 0 或满额')
 
   const seen = new Set()
-  // 前四家各有独立美术；OpenCode 是入口品牌，头像借用所用模型的角色图，不占独立一套素材。
-  for (const ch of EXTRA_CHANNELS.filter((id) => id !== 'opencode')) {
+  // 前四家各有独立美术；OpenCode 是入口品牌，龙娘 API 复用龙娘（codex）角色图，不占独立一套素材。
+  for (const ch of EXTRA_CHANNELS.filter((id) => id !== 'opencode' && id !== 'openai')) {
     const set = api.PROVIDER_CHIBI_ART[ch]
     assert.ok(set, `PROVIDER_CHIBI_ART 应含 ${ch}`)
     assert.deepEqual(Object.keys(set), [...V3_STATES])
@@ -474,7 +474,7 @@ test('引擎与前端切换菜单集成：自动发现触发扩展通道、修�
     })
     const snap = await engine.refreshNow()
     assert.equal(snap.channels.length, 3, '主 channels 仍保持 3 家零回归')
-    assert.equal(snap.extras.length, 5, 'extras 列出全部 5 家扩展供应商（含 OpenCode）')
+    assert.equal(snap.extras.length, 6, 'extras 列出全部 6 家扩展供应商（含 OpenCode、龙娘 API）')
     assert.deepEqual(snap.detectedProviders, ['kimi', 'deepseek'])
     assert.equal(grokProbed, 0, '未检测到凭据的 Grok 不应触发网络探测')
     const kimiSnap = snap.extras.find((c) => c.id === 'kimi')

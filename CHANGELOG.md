@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.19.0 (2026-12-25)
+
+- **修复热重载后切会话底部栏不跟着切换**：`/api/agent-quota/display-scope` 的 `scopeTracker` 是内存态，插件热重载即清空；空闲会话（尤其龙娘 acp-codex）没有新 assistant stream 重填，前端模型目录又读不到当前选择时，`sessionRoute` 会沿用上一个会话的渠道。现在 `display-scope` 在内存无记录时调用 `readLatestDshSessionRoute(sid)` 从 DSH 会话日志（zstd/明文）回退解析最后渠道/模型（优先级：assistant/message source、model/selection、request/header、request/context；缓存 60 秒），再不行用本地账本该会话最后一条记录兜底。新增 `test/codexUsage.test.mjs` 1 项（共 6 项）；全量 175 项通过。
+- **订阅制底部栏改版（acp-codex）**：新增 `acpCodexSubscriptionInfo(providerId, channels)`：识别 `acp-codex` 路由 → 用 codex 渠道快照的 `planType` 映射订阅方名称（`prolite/pro`→`ChatGPT Pro`、`plus`→`ChatGPT Plus`、其余 `ChatGPT`），并取各启用窗口 `remainingPercent` 的最小值作为「最小窗口额度」。FeeBar 在订阅态：① 去掉「本会话费用」，第一个指标改为「最小窗口额度 XX%」（无有效窗口显示 `—`）；② 不再渲染「读取中…/暂无数据」徽标，头部只显示订阅方名称（如 ChatGPT Pro）；③ 保留「本会话用量」「请求次数」；tooltip 标题也改为「订阅方 · 本会话用量」。非订阅渠道保持原样。新增 `test/subscriptionFooter.test.mjs` 3 项（名称/最小窗口助手、Pro 单周 100% 渲染无本会话费用与暂无数据、Plus 双窗口取最小 95%）；全量 174 项通过。
+- **修复 acp-codex（龙娘订阅）本会话用量一直为空**：DSH 的 `acp-codex` `assistant/message` 不带 `data.usage`，账本零记录 → 底部栏「本会话用量 / 请求次数」全空。新增 `lib/codexUsage.js`：由消息 `source.replayState.response.agentSessionId` 对应 Codex 线程，增量读取 `<CODEX_HOME>/sessions/**/rollout-*-<id>.jsonl` 的 `event_msg/token_count`，用 `info.total_token_usage` 的相邻差值还原每次请求用量（与 `last_token_usage` 逐项一致、跳过重复事件），换算为账本口径（`inputTokens`=未命中缓存输入，`cacheReadTokens`=cached_input_tokens，`cacheWriteTokens`、`outputTokens`、`reasoningTokens`）。`createUsageLedger.onSessionEvent` 自动入账（provider=`acp-codex`）；`/api/agent-quota/fee/usage` 对 acp-codex 额外从 DSH 会话日志（zstd/明文）解析线程并 `syncAcpCodexSession()` 回填旧会话，热重载/重启后首次查看也有数据且幂等。ChatGPT Pro 订阅制没有逐 token 金额 → 「本会话费用」仍如实显示 `—`（unpriced），但「本会话用量（tokens）」「请求次数」正常统计。新增 `test/codexUsage.test.mjs` 5 项；全量 171 项通过。
+- **修复龙娘 Pro 订阅显示「已过期」**：额度适配器原先固定读 `~/.codex/auth.json` 与 `~/.codex/sessions`；DSH 龙娘（ACP）实际使用 `cordis.patch.yml` 里 dsh-acp-adapter 配置的独立 `CODEX_HOME`，升级 Pro 后旧目录令牌 401 → 快照停留在旧 Plus 样本。现在按「环境变量 `CODEX_HOME` → profile 配置 → `~/.codex`」解析同一登录态（含 app-server 子进程环境），并按窗口时长识别长周期：Pro（`prolite`）把 604800 秒周额度放在 primary 位、secondary 为空时也显示为「周额度」且 `kind=long`。
+- **新增「龙娘 API」（OpenAI Platform）来源**：自动发现宿主 `openai` provider（`OPENAI_API_KEY`）；额度走 ChatGPT Pro 赠送的每月 API credits，普通 sk- key 调 credit_grants 会 403，因此只读平台登录会话：优先 `OPENAI_SESSION_KEY`（sess-…），否则从本机 Chromium `platform.openai.com` 的 `oai-auth:onboard` accessToken 经只读登录接口换短时 sess- 会话；读 `total_granted / total_used / total_available` 生成官方比例环（剩余/总额）与剩余美元金额，可像其他扩展来源一样在「选择这个位置显示的来源」菜单里切换任意槽位。模型调用仍走 bili 上游代理（api.openai.com → mihomo 7892）。
+- 新增 `test/codexProAndOpenAI.test.mjs`（8 项）：CODEX_HOME 解析、Pro/Plus 窗口分类、credit_summary 解析、被压缩 leveldb 中的 onboard 令牌提取、onboard→sess→额度接口、显式 sess 与过期/未配置分支。
+- **龙娘 API 专属头像**：用户 2026-12-25 提供的金钥匙 Q 版图（原图 1254×1254 透明 PNG）→ 256×256 透明 WebP（`assets/openai-api/avatar.webp`，源码 `source.png`）→ `tools/embed_chibi_assets.mjs` 生成 `OPENAI_API_ART` 段写入客户端；`CHANNEL_STYLE.openai.icon='openai'`，`chibiAvatar/providerAvatar/avatarForProviderCharacter` 均走这张图，所有档位同一张（不再借用龙娘订阅头像）。测试新增 2 项（专属头像、单周环外圈）。
+- **只有周额度时画外圈**：`evaluateRings` 原先见 `kind==='long'` 就判内圈；现改为仅当同时存在非长周期窗口时才把 long 放内圈。Pro 龙娘只有一个周额度环 → `isInner=false`，半径/描边与其它渠道外圈一致；Plus 的 5h 外圈 + 周内圈保持不变。
+- **Codex 渠道的界面显示名改为「龙娘」**：Codex 额度即 GPT 订阅额度，仪表标题、悬浮详情、显示设置、来源切换菜单与底栏费用摘要统一只显示 **龙娘**，不加「小」字、不拼别称后缀，来源菜单也不再带副标题小字（与 Gemini、OpenCode 一样按自己的名字展示）。内部渠道 id、配置键、账本与 Codex 适配器的读取逻辑保持不变，已有设置与缓存直接沿用。
+- 新增 `test/codexDisplayName.test.mjs` 回归：覆盖前后端渠道名、底栏费用渠道名、仪表、设置与来源菜单渲染（龙娘不带后缀/小字），以及内部 id 不变。
+
 ## 0.18.0 (2026-12-23)
 
 - **新增 OpenCode Go 订阅制 / Zen API 按量识别**：自动发现宿主两条路由与各自凭据，按当前路由区分计费方式并读取实际模型；OpenCode 可加入来源菜单并替换 / 交换任意模型提供方位。角色美术跟随接入的模型家族，不冒充独立厂商。

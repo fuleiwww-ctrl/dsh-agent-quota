@@ -15,6 +15,7 @@ import {
   resolveDefaultOfficialIdentity,
   VALID_USAGE_RANGES,
 } from './lib/deepseekBilling.js'
+import { listAcpCodexThreadsFromSession, readLatestDshSessionRoute } from './lib/codexUsage.js'
 
 export const name = 'agent-quota'
 
@@ -130,6 +131,8 @@ export function apply(ctx, config = {}) {
     getSchedule: () => engine.settings.defaultModelSchedule,
     logger: ctx?.logger || null,
   })
+  const acpCodexThreadsCache = new Map()
+  const scopeFallbackCache = new Map()
 
   // 给调度插件提供只读共用快照：同一份缓存、同一套新鲜度规则，不另开采集或刷新通道。
   if (typeof ctx?.provide === 'function') {
@@ -270,7 +273,28 @@ export function apply(ctx, config = {}) {
       if (req.method !== 'GET' && req.method !== 'HEAD') { sendJson(res, 405, { error: 'method_not_allowed' }); return }
       let sid = null
       try { sid = new URL(req.url ?? '/', 'http://localhost').searchParams.get('sessionId') } catch { sid = null }
-      sendJson(res, 200, { sessionId: sid, route: scopeTracker.get(sid) })
+      let route = scopeTracker.get(sid)
+      // 热重载/重启后内存路由表会清空；空闲会话没有新的 assistant stream，前端模型目录又读不到时，
+      // 底部栏会沿用上一个会话的渠道。这里从会话日志回退恢复最后渠道/模型（缓存 60s），保证切换能更新。
+      if (!route && sid && isValidSessionId(sid)) {
+        const hit = scopeFallbackCache.get(sid)
+        if (hit && Date.now() - hit.at < 60000) route = hit.route
+        else {
+          let resolved = null
+          try { resolved = await readLatestDshSessionRoute(sid) } catch { resolved = null }
+          if (!resolved) {
+            try {
+              const rows = usageLedger.listBySession(sid)
+              const last = rows.length ? rows[rows.length - 1] : null
+              if (last && typeof last.provider === 'string' && last.provider) resolved = { provider: last.provider, model: last.model || null }
+            } catch { /* ignore */ }
+          }
+          route = resolved ? { provider: resolved.provider, model: resolved.model || null, at: Date.now(), active: false, source: 'session-log' } : null
+          scopeFallbackCache.set(sid, { at: Date.now(), route })
+          if (scopeFallbackCache.size > 500) { const first = scopeFallbackCache.keys().next().value; scopeFallbackCache.delete(first) }
+        }
+      }
+      sendJson(res, 200, { sessionId: sid, route })
     }), 'display-scope')
 
     register('/api/agent-quota/openrouter', guard(async (req, res) => {
@@ -333,6 +357,19 @@ export function apply(ctx, config = {}) {
       if (!sid) { sendJson(res, 400, { error: 'session_required' }); return }
       if (!isValidSessionId(sid)) { sendJson(res, 400, { error: 'bad_session' }); return }
       if (provider !== null && !isValidProviderId(provider)) { sendJson(res, 400, { error: 'invalid_provider' }); return }
+      // acp-codex 的 DSH 事件不带 usage：按会话日志里的 agentSessionId 找到 Codex rollout，
+      // 增量补账后再查——热重载后首次打开旧会话也能立即显示本会话 token 用量。
+      if (provider === 'acp-codex' || provider === null) {
+        try {
+          let link = acpCodexThreadsCache.get(sid)
+          if (!link || Date.now() - link.at > 60000) {
+            link = { at: Date.now(), threads: await listAcpCodexThreadsFromSession(sid) }
+            acpCodexThreadsCache.set(sid, link)
+            if (acpCodexThreadsCache.size > 500) { const first = acpCodexThreadsCache.keys().next().value; acpCodexThreadsCache.delete(first) }
+          }
+          if (link.threads.length && typeof usageLedger.syncAcpCodexSession === 'function') usageLedger.syncAcpCodexSession(sid, link.threads)
+        } catch { /* 回填失败不影响原查询 */ }
+      }
       const records = costLedger.listBySession(sid, { provider })
       sendJson(res, 200, { sessionId: sid, provider, records })
     }), 'fee-usage')
